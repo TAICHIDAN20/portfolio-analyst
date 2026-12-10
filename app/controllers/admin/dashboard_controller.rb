@@ -17,7 +17,8 @@ module Admin
       @org_holdings = @org_portfolios.flat_map(&:holdings)
       @total_holdings_count = @org_holdings.size
 
-      @aggregate = PortfolioValuationService.aggregate_for_portfolios(@org_portfolios)
+      cg_service = CoinGeckoService.new(force_refresh: params[:refresh_prices].present?)
+      @aggregate = PortfolioValuationService.aggregate_for_portfolios(@org_portfolios, coin_gecko_service: cg_service)
 
       @org_ai_reports = @org_portfolios.flat_map(&:ai_reports)
       @total_reports_count = @org_ai_reports.size

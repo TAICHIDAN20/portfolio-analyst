@@ -1,4 +1,5 @@
 require "net/http"
+require "openssl"
 require "json"
 
 class GeminiChatService
@@ -58,6 +59,8 @@ class GeminiChatService
 
     http = Net::HTTP.new(uri.host, uri.port)
     http.use_ssl = true
+    http.verify_mode = OpenSSL::SSL::VERIFY_PEER
+    http.cert_store = OpenSSL::X509::Store.new.tap(&:set_default_paths)
     http.open_timeout = 8
     http.read_timeout = 15
 
@@ -143,7 +146,7 @@ class GeminiChatService
     worst_coin, worst_stats = by_coin.min_by { |_, s| s[:pnl] }
 
     q = question.downcase
-    focus = if q.match?(/risk|volatil|safe|danger|drawdown/)
+    focus = if q.match?(/r[ie]sk|volatil|safe|danger|drawdown/)
       "Risk Assessment: Your largest single-asset exposure in #{scope_label} is #{top_coin} at #{top_weight}% of total value ($#{format('%.2f', top_stats[:value])}). " \
       "#{top_weight >= 55 ? 'Because single-asset concentration exceeds 55%, trimming into uncorrelated assets or USDC reserves would reduce drawdown risk.' : 'Your position sizing avoids extreme single-coin dominance, keeping concentration risk moderate.'}"
     elsif q.match?(/diversif|rebalanc|allocat|spread|weight/)

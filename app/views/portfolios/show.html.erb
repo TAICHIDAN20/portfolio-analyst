@@ -6,11 +6,14 @@
   <!-- Portfolio Header -->
   <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
     <div>
-      <div class="d-flex align-items-center gap-2 mb-1">
+      <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
         <h1 class="h3 fw-bold mb-0"><%= @portfolio.name %></h1>
-        <span class="badge <%= @valuation.price_source == :live ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis' %>">
-          <%= @valuation.price_source == :live ? "CoinGecko Live" : "Reference Feed" %>
+        <span class="badge <%= @valuation.price_source == :live ? 'bg-success-subtle text-success-emphasis' : 'bg-warning-subtle text-warning-emphasis' %>">
+          <%= @valuation.price_source == :live ? "CoinGecko Real-Time (#{@valuation.fetched_at&.strftime('%H:%M:%S')})" : "Offline Reference Feed" %>
         </span>
+        <%= link_to portfolio_path(@portfolio, refresh_prices: 1), class: "btn btn-sm btn-outline-secondary py-0 px-2" do %>
+          <i class="bi bi-arrow-clockwise"></i> Refresh Live Prices
+        <% end %>
       </div>
       <div class="text-muted small">
         Organization: <strong><%= current_user.organization.name %></strong> &bull; Owner: <%= current_user.email %>

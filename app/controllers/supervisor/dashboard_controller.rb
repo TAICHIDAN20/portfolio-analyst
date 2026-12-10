@@ -11,7 +11,8 @@ module Supervisor
                                    .order(:email)
 
       @org_portfolios = @club_members.flat_map(&:portfolios)
-      @aggregate = PortfolioValuationService.aggregate_for_portfolios(@org_portfolios)
+      cg_service = CoinGeckoService.new(force_refresh: params[:refresh_prices].present?)
+      @aggregate = PortfolioValuationService.aggregate_for_portfolios(@org_portfolios, coin_gecko_service: cg_service)
 
       @org_reports = @org_portfolios.flat_map(&:ai_reports)
       if @org_reports.any?

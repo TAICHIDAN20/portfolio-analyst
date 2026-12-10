@@ -1,4 +1,5 @@
 require "net/http"
+require "openssl"
 require "json"
 
 class CoinGeckoService
@@ -48,8 +49,9 @@ class CoinGeckoService
     "USDT" => BigDecimal("1.00")
   }.freeze
 
-  def initialize(api_key: ENV["COINGECKO_API_KEY"])
+  def initialize(api_key: ENV["COINGECKO_API_KEY"], force_refresh: false)
     @api_key = api_key
+    @force_refresh = force_refresh
   end
 
   def self.coin_id_for(symbol)
@@ -66,7 +68,9 @@ class CoinGeckoService
     return { prices: {}, source: :live, fetched_at: Time.current } if normalized_symbols.empty?
 
     cache_key = "coingecko_prices/v1/#{normalized_symbols.join(',')}"
-    Rails.cache.fetch(cache_key, expires_in: 2.minutes) do
+    Rails.cache.delete(cache_key) if @force_refresh
+
+    Rails.cache.fetch(cache_key, expires_in: 60.seconds) do
       request_live_prices(normalized_symbols)
     end
   rescue StandardError => e
@@ -86,11 +90,14 @@ class CoinGeckoService
 
     http = Net::HTTP.new(uri.host, uri.port)
     http.use_ssl = true
+    http.verify_mode = OpenSSL::SSL::VERIFY_PEER
+    http.cert_store = OpenSSL::X509::Store.new.tap(&:set_default_paths)
     http.open_timeout = 5
     http.read_timeout = 5
 
     request = Net::HTTP::Get.new(uri)
     request["Accept"] = "application/json"
+    request["User-Agent"] = "PortfolioAnalyst/1.0 (Ruby on Rails)"
     request["x-cg-demo-api-key"] = @api_key if @api_key.present?
 
     response = http.request(request)

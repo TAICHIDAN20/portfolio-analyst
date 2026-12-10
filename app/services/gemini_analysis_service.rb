@@ -1,4 +1,5 @@
 require "net/http"
+require "openssl"
 require "json"
 
 class GeminiAnalysisService
@@ -53,6 +54,8 @@ class GeminiAnalysisService
 
     http = Net::HTTP.new(uri.host, uri.port)
     http.use_ssl = true
+    http.verify_mode = OpenSSL::SSL::VERIFY_PEER
+    http.cert_store = OpenSSL::X509::Store.new.tap(&:set_default_paths)
     http.open_timeout = 8
     http.read_timeout = 15
 

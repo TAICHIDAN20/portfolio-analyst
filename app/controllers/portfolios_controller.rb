@@ -11,11 +11,13 @@ class PortfoliosController < ApplicationController
                               .filter_by_coin(params[:coin_symbol])
                               .order(created_at: :desc)
 
-    @aggregate = PortfolioValuationService.aggregate_for_portfolios(@portfolios)
+    cg_service = CoinGeckoService.new(force_refresh: params[:refresh_prices].present?)
+    @aggregate = PortfolioValuationService.aggregate_for_portfolios(@portfolios, coin_gecko_service: cg_service)
   end
 
   def show
-    @valuation = PortfolioValuationService.new(@portfolio).call
+    cg_service = CoinGeckoService.new(force_refresh: params[:refresh_prices].present?)
+    @valuation = PortfolioValuationService.new(@portfolio, coin_gecko_service: cg_service).call
     @ai_reports = @portfolio.ai_reports.order(created_at: :desc, id: :desc)
     @portfolio_messages = current_user.ai_messages.where(portfolio_id: @portfolio.id).order(created_at: :asc, id: :asc).last(10)
     @holding = @portfolio.holdings.build
