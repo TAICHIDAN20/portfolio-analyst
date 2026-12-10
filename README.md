@@ -2,11 +2,11 @@
 
 > **Course Demonstration Notice:** PortfolioAnalyst is an educational multi-tenant SaaS demonstration built for CSCI 3100 (Option F: Open Topic). All holdings, prices, valuations, and AI portfolio reports operate exclusively on **simulated fictional data**. No real money, payments, or financial advice are processed.
 
-## 1. Project Overview & Membership
+## 1. Project Overview & Creator
 
-- **Topic:** Option F — Open Topic (`PortfolioAnalyst`: Multi-Tenant Digital-Asset Investment Club SaaS)
-- **Team Membership:** *(Update with Final Group Member Name(s) before submission; keep Student IDs in the submitted proposal/Blackboard per course policy)*
-- **Deployed Render URL:** `https://portfolio-analyst.onrender.com` *(Replace with your live Render URL after deploying `render.yaml`)*
+- **Topic:** Open Topic (`PortfolioAnalyst`: Multi-Tenant Digital-Asset Investment Club SaaS)
+- **Team Membership:** *FAN XIAOLONG 1155234635*
+- **Deployed Render URL:** https://portfolio-analyst-9peg.onrender.com/ *
 - **CI Workflow:** `.github/workflows/ci.yml` (GitHub Actions running RSpec, Cucumber, SimpleCov >= 80% gate, and Brakeman on PostgreSQL 16)
 
 ---
@@ -109,7 +109,7 @@ bundle exec brakeman --no-pager -q
 
 ## 7. Example TDD / BDD Iteration
 
-**User Story:** *As an investor in an investment club, I want to generate Gemini AI risk and diversification reports only for portfolios that contain holdings, and have each generated report locked immutably so my audit history cannot be altered.*
+**User Story:** *As an investor in an investment club, I want to generate AI risk and diversification reports only for portfolios that contain holdings, and have each generated report locked immutably so my audit history cannot be altered.*
 
 1. **BDD Acceptance Test (Red):** Wrote `features/ai_analysis.feature` covering two scenarios:
    - Pressing **Generate AI Analysis** on `"Empty Sandbox"` displays `"Portfolio requires at least one holding before analysis."` and creates `0` reports.
@@ -122,43 +122,8 @@ bundle exec brakeman --no-pager -q
 
 ---
 
-## 8. Deploying to Render.com (Web + PostgreSQL)
-
-This repository includes a production-ready **Render Blueprint** (`render.yaml`) and build script (`bin/render-build.sh`).
-
-### Option A: One-Click Render Blueprint Deploy (Recommended)
-1. Push this repository to **GitHub**.
-2. Log in to [Render.com](https://render.com) and click **New +** -> **Blueprint**.
-3. Connect your GitHub repository. Render will automatically detect `render.yaml` and provision:
-   - `portfolio-analyst-db` (Managed PostgreSQL database)
-   - `portfolio-analyst` (Ruby Web Service running Puma)
-4. When prompted for `sync: false` environment variables:
-   - Enter your `AI_API_KEY` (e.g., from OpenRouter `sk-or-v1-...` or Groq `gsk_...`) — or leave blank to use built-in quantitative heuristic analysis.
-   - Optionally enter `COINGECKO_API_KEY` (or leave blank to use the built-in public multi-feed price client).
-5. Click **Apply**. Render will run `./bin/render-build.sh` (bundle install, asset precompilation, `db:migrate`, and idempotent `db:seed`) and publish your public HTTPS URL!
-
-### Option B: Manual Render Web Service Setup
-1. Create a **PostgreSQL** instance on Render and copy its **Internal Database URL**.
-2. Create a **Web Service** connected to your GitHub repo:
-   - **Runtime:** `Ruby`
-   - **Build Command:** `./bin/render-build.sh`
-   - **Start Command:** `bundle exec puma -C config/puma.rb`
-3. Add Environment Variables:
-   - `DATABASE_URL` = *(Internal Database URL)*
-   - `SECRET_KEY_BASE` = *(Generate random 128-hex secret via `bin/rails secret`)*
-   - `RAILS_ENV` = `production`
-   - `RAILS_SERVE_STATIC_FILES` = `true`
-   - `RUN_SEEDS_ON_DEPLOY` = `true`
-   - `AI_API_KEY` = *(Your OpenRouter / Groq / AI provider API key)*
-
----
-
-## 9. Known Limitations & Acknowledgements
+## 8. Known Limitations
 
 ### Known Limitations
 - CoinGecko's public unauthenticated API enforces shared-IP rate limits; `CoinGeckoService` caches responses for 2 minutes and falls back to reference prices if rate-limited (`HTTP 429`).
 - All portfolio holdings represent current aggregate positions rather than full multi-lot tax-accounting ledgers, keeping scope focused and simulated.
-
-### Reused Libraries & AI Assistance Disclosure
-- **Libraries & Frameworks:** Ruby on Rails 8, Devise, Bootstrap 5.3 (jsDelivr CDN), RSpec, Cucumber, Capybara, FactoryBot, Shoulda-Matchers, WebMock, SimpleCov, Brakeman.
-- **AI Assistance:** Google Antigravity AI assistant was used to assist with scaffolding Rails models, service integrations (`CoinGeckoService`, `GeminiAnalysisService`), Bootstrap 5 views, and RSpec/Cucumber test suites. All business rules, permissions, multi-tenant isolation checks, and automated tests were verified locally.
