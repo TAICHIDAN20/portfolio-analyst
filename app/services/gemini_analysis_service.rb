@@ -1,24 +1,18 @@
-require "net/http"
-require "openssl"
-require "json"
-
 class GeminiAnalysisService
   class EmptyPortfolioError < StandardError; end
   class ApiError < StandardError; end
 
-  GEMINI_ENDPOINT_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/%<model>s:generateContent".freeze
   STABLECOINS = %w[USDC USDT DAI].freeze
   CORE_MAJORS = %w[BTC ETH].freeze
 
   def initialize(
     portfolio,
-    api_key: ENV["GEMINI_API_KEY"],
-    model: ENV.fetch("GEMINI_MODEL", "gemini-2.5-flash"),
+    api_key: :not_provided,
+    model: nil,
     coin_gecko_service: CoinGeckoService.new
   )
     @portfolio = portfolio
-    @api_key = api_key
-    @model = model
+    @ai_client = AiProviderClient.new(api_key: api_key, model: model)
     @coin_gecko_service = coin_gecko_service
   end
 
@@ -40,52 +34,19 @@ class GeminiAnalysisService
   private
 
   def fetch_analysis_attributes(valuation)
-    return build_heuristic_analysis(valuation) if @api_key.blank?
+    return build_heuristic_analysis(valuation) unless @ai_client.configured?
 
-    request_gemini_analysis(valuation)
+    request_live_ai_analysis(valuation)
   rescue StandardError => e
     Rails.logger.warn("[GeminiAnalysisService] Falling back to quantitative heuristic analysis: #{e.class} - #{e.message}")
     build_heuristic_analysis(valuation)
   end
 
-  def request_gemini_analysis(valuation)
-    endpoint = format(GEMINI_ENDPOINT_TEMPLATE, model: @model)
-    uri = URI(endpoint)
-
-    http = Net::HTTP.new(uri.host, uri.port)
-    http.use_ssl = true
-    http.verify_mode = OpenSSL::SSL::VERIFY_PEER
-    http.cert_store = OpenSSL::X509::Store.new.tap(&:set_default_paths)
-    http.open_timeout = 8
-    http.read_timeout = 15
-
-    request = Net::HTTP::Post.new(uri)
-    request["Content-Type"] = "application/json"
-    request["x-goog-api-key"] = @api_key
-    request.body = {
-      contents: [
-        {
-          parts: [
-            { text: build_prompt(valuation) }
-          ]
-        }
-      ],
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.3
-      }
-    }.to_json
-
-    response = http.request(request)
-    raise ApiError, "Gemini API HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
-
-    body = JSON.parse(response.body)
-    raw_text = body.dig("candidates", 0, "content", "parts", 0, "text").to_s
-    cleaned_json = raw_text.gsub(/\A```(?:json)?\s*|\s*```\z/m, "").strip
-    parsed = JSON.parse(cleaned_json)
+  def request_live_ai_analysis(valuation)
+    parsed = @ai_client.generate_json(prompt: build_prompt(valuation), temperature: 0.3)
 
     recommendation = parsed["recommendation"].to_s.strip
-    raise ApiError, "Empty recommendation from Gemini API" if recommendation.blank?
+    raise ApiError, "Empty recommendation from AI API" if recommendation.blank?
 
     {
       risk_score: Integer(parsed["risk_score"]),
@@ -110,7 +71,7 @@ class GeminiAnalysisService
       Holdings:
       #{holdings_lines}
 
-      Respond strictly as a JSON object with these exact keys:
+      Respond strictly as a raw JSON object (no markdown fences) with these exact keys:
       - "risk_score": integer from 1 to 100 (higher = riskier)
       - "diversification_score": integer from 1 to 100 (higher = better diversified)
       - "recommendation": concise 3-4 sentence actionable portfolio assessment covering concentration, volatility exposure, and rebalancing suggestions for educational simulation purposes.
@@ -131,12 +92,10 @@ class GeminiAnalysisService
     major_share = weights_by_symbol.sum { |sym, w| CORE_MAJORS.include?(sym) ? w.to_f : 0.0 }
     alt_share = [ 1.0 - stable_share - major_share, 0.0 ].max
 
-    # Diversification: rewards multi-asset spread and low Herfindahl concentration
     breadth_factor = [ distinct_assets * 14, 45 ].min
     balance_factor = ((1.0 - hhi) * 65).round
     diversification_score = clamp_score(breadth_factor + balance_factor)
 
-    # Risk: weighted volatility exposure + concentration penalty
     base_volatility_risk = (stable_share * 15) + (major_share * 58) + (alt_share * 85)
     concentration_penalty = (hhi * 22)
     risk_score = clamp_score((base_volatility_risk + concentration_penalty).round)

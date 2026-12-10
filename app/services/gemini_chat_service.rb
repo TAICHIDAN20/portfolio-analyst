@@ -1,23 +1,16 @@
-require "net/http"
-require "openssl"
-require "json"
-
 class GeminiChatService
   class ApiError < StandardError; end
-
-  GEMINI_ENDPOINT_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/%<model>s:generateContent".freeze
 
   def initialize(
     user:,
     portfolio: nil,
-    api_key: ENV["GEMINI_API_KEY"],
-    model: ENV.fetch("GEMINI_MODEL", "gemini-2.5-flash"),
+    api_key: :not_provided,
+    model: nil,
     coin_gecko_service: CoinGeckoService.new
   )
     @user = user
     @portfolio = portfolio
-    @api_key = api_key
-    @model = model
+    @ai_client = AiProviderClient.new(api_key: api_key, model: model)
     @coin_gecko_service = coin_gecko_service
   end
 
@@ -45,55 +38,27 @@ class GeminiChatService
   private
 
   def generate_reply(question, portfolios, aggregate)
-    return build_local_contextual_reply(question, portfolios, aggregate) if @api_key.blank?
+    return build_local_contextual_reply(question, portfolios, aggregate) unless @ai_client.configured?
 
-    request_gemini_chat(question, portfolios, aggregate)
+    request_live_chat(portfolios, aggregate)
   rescue StandardError => e
     Rails.logger.warn("[GeminiChatService] Falling back to contextual responder: #{e.class} - #{e.message}")
     build_local_contextual_reply(question, portfolios, aggregate)
   end
 
-  def request_gemini_chat(_question, portfolios, aggregate)
-    endpoint = format(GEMINI_ENDPOINT_TEMPLATE, model: @model)
-    uri = URI(endpoint)
-
-    http = Net::HTTP.new(uri.host, uri.port)
-    http.use_ssl = true
-    http.verify_mode = OpenSSL::SSL::VERIFY_PEER
-    http.cert_store = OpenSSL::X509::Store.new.tap(&:set_default_paths)
-    http.open_timeout = 8
-    http.read_timeout = 15
-
-    recent_history = fetch_recent_history
-    contents = recent_history.map do |msg|
+  def request_live_chat(portfolios, aggregate)
+    messages = fetch_recent_history.map do |msg|
       {
-        role: msg.user? ? "user" : "model",
-        parts: [ { text: msg.content } ]
+        role: msg.user? ? "user" : "assistant",
+        content: msg.content
       }
     end
 
-    request = Net::HTTP::Post.new(uri)
-    request["Content-Type"] = "application/json"
-    request["x-goog-api-key"] = @api_key
-    request.body = {
-      systemInstruction: {
-        parts: [ { text: build_system_context(portfolios, aggregate) } ]
-      },
-      contents: contents,
-      generationConfig: {
-        temperature: 0.4,
-        maxOutputTokens: 600
-      }
-    }.to_json
-
-    response = http.request(request)
-    raise ApiError, "Gemini API HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
-
-    body = JSON.parse(response.body)
-    reply = body.dig("candidates", 0, "content", "parts", 0, "text").to_s.strip
-    raise ApiError, "Empty response from Gemini API" if reply.blank?
-
-    reply
+    @ai_client.complete(
+      messages: messages,
+      system_instruction: build_system_context(portfolios, aggregate),
+      temperature: 0.4
+    )
   end
 
   def fetch_recent_history
@@ -146,7 +111,7 @@ class GeminiChatService
     worst_coin, worst_stats = by_coin.min_by { |_, s| s[:pnl] }
 
     q = question.downcase
-    focus = if q.match?(/r[ie]sk|volatil|safe|danger|drawdown/)
+    if q.match?(/r[ie]sk|volatil|safe|danger|drawdown/)
       "Risk Assessment: Your largest single-asset exposure in #{scope_label} is #{top_coin} at #{top_weight}% of total value ($#{format('%.2f', top_stats[:value])}). " \
       "#{top_weight >= 55 ? 'Because single-asset concentration exceeds 55%, trimming into uncorrelated assets or USDC reserves would reduce drawdown risk.' : 'Your position sizing avoids extreme single-coin dominance, keeping concentration risk moderate.'}"
     elsif q.match?(/diversif|rebalanc|allocat|spread|weight/)
@@ -162,10 +127,8 @@ class GeminiChatService
       "Your strongest contributor is #{best_coin} ($#{format('%+.2f', best_stats[:pnl])}), while #{worst_coin} stands at $#{format('%+.2f', worst_stats[:pnl])}."
     else
       "Portfolio Snapshot (#{scope_label}): You hold #{by_coin.size} distinct asset(s) worth $#{format('%.2f', total_val)} (Net P/L: $#{format('%+.2f', aggregate[:profit_loss])} / #{format('%+.2f', aggregate[:return_percentage])}%), led by #{top_coin} at #{top_weight}% weight. " \
-      "Ask me specifically about your risk exposure, diversification weights, rebalancing ideas, or profit/loss drivers! (Set GEMINI_API_KEY for live Gemini LLM reasoning; simulated educational data only.)"
+      "Ask me specifically about your risk exposure, diversification weights, rebalancing ideas, or profit/loss drivers! (Simulated educational data only.)"
     end
-
-    focus
   end
 
   def scope_label

@@ -8,13 +8,13 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
-      <% if ENV["GEMINI_API_KEY"].present? %>
+      <% if (active_label = AiProviderClient.active_provider_label).present? %>
         <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-3 py-2">
-          <i class="bi bi-lightning-charge-fill me-1"></i>Gemini Live LLM Connected
+          <i class="bi bi-lightning-charge-fill me-1"></i><%= active_label %> Connected
         </span>
       <% else %>
         <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-3 py-2">
-          <i class="bi bi-cpu me-1"></i>Contextual Portfolio AI Active (Set GEMINI_API_KEY for Live Gemini LLM)
+          <i class="bi bi-cpu me-1"></i>Contextual Portfolio AI Active (Add OpenRouter / Groq / GitHub / DeepSeek Key for Live LLM)
         </span>
       <% end %>
     </div>
