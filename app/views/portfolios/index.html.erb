@@ -1,0 +1,141 @@
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <div class="text-muted small text-uppercase fw-semibold mb-1">
+        <i class="bi bi-building me-1"></i><%= current_user.organization.name %> &bull; Personal Workspace
+      </div>
+      <h1 class="h3 fw-bold mb-0">My Portfolios</h1>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="badge <%= @aggregate[:price_source] == :live ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis' %> px-3 py-2">
+        <i class="bi bi-broadcast me-1"></i>
+        <%= @aggregate[:price_source] == :live ? "CoinGecko Live Prices" : "Reference Market Prices" %>
+      </span>
+      <%= link_to new_portfolio_path, class: "btn btn-primary fw-semibold" do %>
+        <i class="bi bi-plus-lg me-1"></i>New Portfolio
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Summary KPI Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <div class="card pa-kpi-card bg-white p-3 h-100">
+        <div class="text-muted small">Portfolios</div>
+        <div class="h4 fw-bold mb-0"><%= @portfolios.size %></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card pa-kpi-card bg-white p-3 h-100">
+        <div class="text-muted small">Total Cost Basis</div>
+        <div class="h4 fw-bold mb-0"><%= format_usd(@aggregate[:total_cost]) %></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card pa-kpi-card bg-white p-3 h-100">
+        <div class="text-muted small">Current Market Value</div>
+        <div class="h4 fw-bold mb-0"><%= format_usd(@aggregate[:total_value]) %></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card pa-kpi-card bg-white p-3 h-100">
+        <div class="text-muted small">Total Profit / Loss</div>
+        <div class="h4 fw-bold mb-0 <%= pnl_text_class(@aggregate[:profit_loss]) %>">
+          <%= format_signed_usd(@aggregate[:profit_loss]) %>
+          <span class="fs-6">(<%= format_signed_pct(@aggregate[:return_percentage]) %>)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Coin Filter Bar -->
+  <div class="card pa-card bg-white p-3 mb-4">
+    <%= form_with url: portfolios_path, method: :get, local: true, class: "row g-2 align-items-end" do |f| %>
+      <div class="col-md-6">
+        <%= f.label :query, "Search Portfolios or Coins", class: "form-label small fw-semibold mb-1" %>
+        <%= f.text_field :query, value: params[:query], class: "form-control", placeholder: "Search by portfolio name or coin symbol (e.g. Growth, BTC)..." %>
+      </div>
+      <div class="col-md-3">
+        <%= f.label :coin_symbol, "Filter by Asset", class: "form-label small fw-semibold mb-1" %>
+        <%= f.select :coin_symbol, options_for_select([["All Assets", ""]] + @available_coins.map { |c| [c, c] }, params[:coin_symbol]), {}, class: "form-select" %>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <%= f.submit "Filter", class: "btn btn-outline-primary flex-grow-1 fw-semibold" %>
+        <% if params[:query].present? || params[:coin_symbol].present? %>
+          <%= link_to "Reset", portfolios_path, class: "btn btn-outline-secondary" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @portfolios.empty? %>
+    <div class="card pa-card bg-white p-5 text-center">
+      <div class="fs-1 text-muted mb-2"><i class="bi bi-briefcase"></i></div>
+      <h2 class="h5 fw-bold">No Portfolios Found</h2>
+      <p class="text-muted mb-3">
+        <% if params[:query].present? || params[:coin_symbol].present? %>
+          No portfolios matched your current search or filter criteria.
+        <% else %>
+          Create your first simulated investment portfolio to start tracking CoinGecko prices and Gemini AI reports.
+        <% end %>
+      </p>
+      <div>
+        <%= link_to "Create Portfolio", new_portfolio_path, class: "btn btn-primary fw-semibold px-4" %>
+      </div>
+    </div>
+  <% else %>
+    <div class="row g-4">
+      <% @portfolios.each do |portfolio| %>
+        <% valuation = @aggregate[:valuations][portfolio] %>
+        <% latest_report = portfolio.latest_ai_report %>
+        <div class="col-md-6 col-xl-4">
+          <div class="card pa-card bg-white h-100 d-flex flex-column p-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h2 class="h5 fw-bold mb-0">
+                <%= link_to portfolio.name, portfolio_path(portfolio), class: "text-decoration-none text-dark" %>
+              </h2>
+              <span class="badge bg-light text-secondary border">
+                <%= pluralize(portfolio.holdings.size, "holding") %>
+              </span>
+            </div>
+
+            <div class="my-3">
+              <div class="text-muted small">Market Value</div>
+              <div class="h3 fw-bold mb-1"><%= format_usd(valuation.total_value) %></div>
+              <span class="badge <%= pnl_badge_class(valuation.profit_loss) %> px-2 py-1">
+                <%= format_signed_usd(valuation.profit_loss) %> (<%= format_signed_pct(valuation.return_percentage) %>)
+              </span>
+            </div>
+
+            <% if portfolio.holdings.any? %>
+              <div class="mb-3 d-flex flex-wrap gap-1">
+                <% portfolio.coin_symbols.each do |sym| %>
+                  <span class="badge bg-indigo-subtle border text-primary-emphasis bg-primary-subtle"><%= sym %></span>
+                <% end %>
+              </div>
+            <% else %>
+              <p class="small text-muted fst-italic mb-3">No holdings added yet — add at least one holding to run AI analysis.</p>
+            <% end %>
+
+            <% if latest_report.present? %>
+              <div class="bg-light rounded-3 p-2 mb-3 small d-flex justify-content-between align-items-center">
+                <span class="text-muted"><i class="bi bi-stars text-primary me-1"></i>Latest AI Score</span>
+                <div class="d-flex gap-1">
+                  <span class="badge <%= risk_badge_class(latest_report.risk_score) %>">Risk <%= latest_report.risk_score %></span>
+                  <span class="badge <%= diversification_badge_class(latest_report.diversification_score) %>">Div <%= latest_report.diversification_score %></span>
+                </div>
+              </div>
+            <% end %>
+
+            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+              <%= link_to "View Portfolio", portfolio_path(portfolio), class: "btn btn-sm btn-outline-primary fw-semibold" %>
+              <div class="d-flex gap-2">
+                <%= link_to "Edit", edit_portfolio_path(portfolio), class: "btn btn-sm btn-outline-secondary" %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,47 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="card pa-card bg-white p-4 p-md-5">
+        <div class="text-center mb-4">
+          <h2 class="h4 fw-bold mb-1">Join an Investment Club</h2>
+          <p class="text-muted small mb-0">Create your Investor account under an organization</p>
+        </div>
+
+        <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+          <%= render "devise/shared/error_messages", resource: resource %>
+
+          <div class="mb-3">
+            <%= f.label :organization_id, "Investment Club (Organization)", class: "form-label fw-semibold" %>
+            <%= f.collection_select :organization_id, Organization.order(:name), :id, :name, { prompt: "Select your investment club..." }, { class: "form-select", required: true } %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :email, class: "form-label fw-semibold" %>
+            <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", placeholder: "you@example.com" %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password, class: "form-label fw-semibold" %>
+            <% if @minimum_password_length %>
+              <span class="text-muted small">(<%= @minimum_password_length %> characters minimum)</span>
+            <% end %>
+            <%= f.password_field :password, autocomplete: "new-password", class: "form-control" %>
+          </div>
+
+          <div class="mb-4">
+            <%= f.label :password_confirmation, "Confirm Password", class: "form-label fw-semibold" %>
+            <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
+          </div>
+
+          <div class="d-grid mb-3">
+            <%= f.submit "Create Investor Account", class: "btn btn-primary btn-lg fw-semibold" %>
+          </div>
+        <% end %>
+
+        <div class="text-center small border-top pt-3">
+          Already have an account? <%= link_to "Sign In", new_session_path(resource_name), class: "fw-semibold text-decoration-none" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<%= form_with(model: portfolio, local: true) do |f| %>
+  <% if portfolio.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <h6 class="alert-heading fw-bold mb-1">Please fix the following errors:</h6>
+      <ul class="mb-0 ps-3 small">
+        <% portfolio.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-4">
+    <%= f.label :name, "Portfolio Name", class: "form-label fw-semibold" %>
+    <%= f.text_field :name, class: "form-control form-control-lg", placeholder: "e.g., Core Layer-1 Growth", required: true, autofocus: true %>
+    <div class="form-text">Choose a descriptive name unique within your personal account.</div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= f.submit(portfolio.persisted? ? "Update Portfolio" : "Create Portfolio", class: "btn btn-primary px-4 fw-semibold") %>
+    <%= link_to "Cancel", (portfolio.persisted? ? portfolio_path(portfolio) : portfolios_path), class: "btn btn-outline-secondary px-4" %>
+  </div>
+<% end %>

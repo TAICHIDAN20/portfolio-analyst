@@ -1,0 +1,84 @@
+<section class="pa-hero py-5 mb-5">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge bg-info text-dark fw-semibold mb-3 px-3 py-2">
+          Multi-Tenant SaaS &bull; CoinGecko Live Feed &bull; Gemini AI Diagnostics
+        </span>
+        <h1 class="display-5 fw-bold mb-3">
+          Smart Digital-Asset Portfolio Analytics for Investment Clubs
+        </h1>
+        <p class="lead text-white-50 mb-4">
+          Organize isolated multi-tenant investment clubs, track simulated crypto holdings with real-time CoinGecko market valuation, and generate immutable AI risk and diversification reports powered by Google Gemini.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <%= link_to "Sign In to Dashboard", new_user_session_path, class: "btn btn-info btn-lg fw-semibold px-4" %>
+          <%= link_to "Create Investor Account", new_user_registration_path, class: "btn btn-outline-light btn-lg px-4" %>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card bg-dark text-white border-secondary shadow-lg rounded-4 p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-info fw-semibold"><i class="bi bi-stars me-1"></i>Immutable AI Diagnostic Preview</span>
+            <span class="badge bg-success">Tenant Isolated</span>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-secondary bg-opacity-25">
+                <div class="small text-white-50">Risk Score</div>
+                <div class="h3 fw-bold mb-0 text-warning">58 <span class="fs-6 text-white-50">/ 100</span></div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-secondary bg-opacity-25">
+                <div class="small text-white-50">Diversification</div>
+                <div class="h3 fw-bold mb-0 text-success">79 <span class="fs-6 text-white-50">/ 100</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="small text-white-50 mb-3">
+            "Balanced allocation across BTC, ETH, and SOL with healthy unrealized upside. Consider trimming single-asset drift above 50% weight."
+          </p>
+          <div class="d-flex flex-wrap gap-1">
+            <% @supported_coins.each do |coin| %>
+              <span class="badge bg-light bg-opacity-10 text-light"><%= coin %></span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container mb-5">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card pa-card h-100 p-4 bg-white">
+        <div class="fs-2 text-primary mb-2"><i class="bi bi-shield-lock"></i></div>
+        <h3 class="h5 fw-bold">Strict Organization Isolation</h3>
+        <p class="text-muted mb-0">
+          Every user belongs to a single investment club (<%= @organizations_count %> active clubs). Personal portfolios are strictly private, while club admins view aggregate organization statistics only.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card pa-card h-100 p-4 bg-white">
+        <div class="fs-2 text-success mb-2"><i class="bi bi-currency-exchange"></i></div>
+        <h3 class="h5 fw-bold">CoinGecko Market Valuation</h3>
+        <p class="text-muted mb-0">
+          Automatic USD market pricing calculates live portfolio value, cost basis, and unrealized profit/loss across major cryptocurrencies with resilient fallback caching.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card pa-card h-100 p-4 bg-white">
+        <div class="fs-2 text-indigo mb-2" style="color: #4f46e5;"><i class="bi bi-cpu"></i></div>
+        <h3 class="h5 fw-bold">Immutable Gemini AI Reports</h3>
+        <p class="text-muted mb-0">
+          Generate point-in-time risk scores, diversification scores, and tailored recommendations via Gemini API. Once generated, every AI report is permanently immutable for auditability.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

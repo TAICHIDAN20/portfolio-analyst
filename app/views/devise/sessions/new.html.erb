@@ -1,0 +1,39 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card pa-card bg-white p-4 p-md-5">
+        <div class="text-center mb-4">
+          <h2 class="h4 fw-bold mb-1">Sign In to PortfolioAnalyst</h2>
+          <p class="text-muted small mb-0">Access your investment club portfolios & AI insights</p>
+        </div>
+
+        <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+          <div class="mb-3">
+            <%= f.label :email, class: "form-label fw-semibold" %>
+            <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", placeholder: "investor@club.org" %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password, class: "form-label fw-semibold" %>
+            <%= f.password_field :password, autocomplete: "current-password", class: "form-control" %>
+          </div>
+
+          <% if devise_mapping.rememberable? %>
+            <div class="form-check mb-3">
+              <%= f.check_box :remember_me, class: "form-check-input" %>
+              <%= f.label :remember_me, class: "form-check-label small" %>
+            </div>
+          <% end %>
+
+          <div class="d-grid mb-3">
+            <%= f.submit "Sign In", class: "btn btn-primary btn-lg fw-semibold" %>
+          </div>
+        <% end %>
+
+        <div class="text-center small border-top pt-3">
+          New member? <%= link_to "Join an Investment Club", new_registration_path(resource_name), class: "fw-semibold text-decoration-none" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
