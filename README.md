@@ -77,4 +77,3 @@ SimpleCov (started in `spec/rails_helper.rb` and `features/support/env.rb`, merg
 
 - **Libraries:** Rails, Devise, Bootstrap/Bootstrap Icons, RSpec, Cucumber, FactoryBot, WebMock, SimpleCov, Brakeman; price data from CoinGecko, Coinbase and Binance public APIs.
 - **AI assistance:** <TOOLS_USED> was used for <MAIN_FORMS_OF_ASSISTANCE, e.g. code suggestions, debugging, README drafting>. All output was reviewed and tested by the author, who is responsible for its correctness.
-- **Shared baseline:** none (solo project throughout).
