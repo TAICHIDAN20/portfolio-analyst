@@ -2,19 +2,19 @@
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div>
       <div class="text-uppercase small fw-bold text-primary mb-1">
-        <i class="bi bi-chat-dots-fill me-1"></i>Interactive Portfolio AI Assistant
+        <i class="bi bi-chat-dots-fill me-1"></i>Interactive Portfolio Assistant
       </div>
-      <h1 class="h3 fw-bold mb-0">Gemini AI Portfolio Advisor</h1>
+      <h1 class="h3 fw-bold mb-0">AI Agent Portfolio Chat & Analysis</h1>
     </div>
 
     <div class="d-flex align-items-center gap-2">
-      <% if (active_label = AiProviderClient.active_provider_label).present? %>
+      <% if AiProviderClient.active_provider_label.present? %>
         <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-3 py-2">
-          <i class="bi bi-lightning-charge-fill me-1"></i><%= active_label %> Connected
+          <i class="bi bi-lightning-charge-fill me-1"></i>AI Agent Live Connected
         </span>
       <% else %>
         <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-3 py-2">
-          <i class="bi bi-cpu me-1"></i>Contextual Portfolio AI Active (Add OpenRouter / Groq / GitHub / DeepSeek Key for Live LLM)
+          <i class="bi bi-cpu me-1"></i>AI Agent Active (Contextual Mode)
         </span>
       <% end %>
     </div>
@@ -43,7 +43,7 @@
             P/L: <%= format_signed_usd(@context_aggregate[:profit_loss]) %> (<%= format_signed_pct(@context_aggregate[:return_percentage]) %>)
           </div>
           <p class="small text-muted mb-0">
-            The AI Advisor automatically reads your live CoinGecko prices, holdings, weights, and risk scores to answer your questions.
+            The AI Agent automatically reads your live CoinGecko prices, holdings, weights, and risk scores to answer your questions.
           </p>
         </div>
       </div>
@@ -86,7 +86,7 @@
           <% if @messages.empty? %>
             <div class="text-center text-muted py-5">
               <div class="fs-1 text-primary mb-2"><i class="bi bi-robot"></i></div>
-              <h3 class="h5 fw-bold text-dark">Ask Gemini About Your Portfolio</h3>
+              <h3 class="h5 fw-bold text-dark">Ask AI Agent About Your Portfolio</h3>
               <p class="small mb-0">
                 Ask about your risk exposure, diversification weights, unrealized profit/loss, or rebalancing ideas.
               </p>
@@ -97,7 +97,7 @@
                 <div class="d-flex <%= msg.user? ? 'justify-content-end' : 'justify-content-start' %>">
                   <div class="p-3 rounded-4 shadow-sm <%= msg.user? ? 'bg-primary text-white' : 'bg-light border text-dark' %>" style="max-width: 82%;">
                     <div class="small fw-bold mb-1 <%= msg.user? ? 'text-white-50' : 'text-primary' %>">
-                      <%= msg.user? ? "You" : "Gemini AI Advisor" %>
+                      <%= msg.user? ? "You" : "AI Agent" %>
                     </div>
                     <div><%= simple_format(msg.content, class: "mb-0") %></div>
                   </div>
@@ -110,7 +110,7 @@
         <div class="card-footer bg-white p-3">
           <%= form_with scope: :ai_message, url: ai_messages_path, method: :post, local: true, class: "d-flex gap-2" do |f| %>
             <%= f.hidden_field :portfolio_id, value: @selected_portfolio&.id %>
-            <%= f.label :content, "Ask AI Advisor", class: "visually-hidden" %>
+            <%= f.label :content, "Ask AI Agent", class: "visually-hidden" %>
             <%= f.text_field :content, class: "form-control", placeholder: "Type a question about your portfolio risk, diversification, or profit/loss...", required: true, autocomplete: "off" %>
             <%= f.submit "Send", class: "btn btn-primary px-4 fw-semibold" %>
           <% end %>

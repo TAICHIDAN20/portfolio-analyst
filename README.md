@@ -19,7 +19,7 @@
 - **Roles:**
   1. `admin` — Views all members in their own organization and aggregate club-wide portfolio statistics on the Organization Admin Dashboard (`/admin`), plus manages their own personal portfolios.
   2. `supervisor` — **Strictly Read-Only Club Supervisor** (`/supervisor`). Inspects club members' portfolio performances, holdings, profit/loss, and AI risk/diversification scores within their own organization, but **cannot create, edit, or delete** any portfolios, holdings, or AI records.
-  3. `investor` — Creates and manages personal portfolios, crypto holdings, CoinGecko market valuations, immutable Gemini AI diagnostic reports, and talks interactively with the **Gemini AI Portfolio Advisor** (`/ai_chat`). Investors cannot inspect other members' accounts or portfolios.
+  3. `investor` — Creates and manages personal portfolios, crypto holdings, CoinGecko market valuations, immutable AI Agent diagnostic reports, and talks interactively with the **AI Agent Portfolio Chat** (`/ai_chat`). Investors cannot inspect other members' accounts or portfolios.
 
 ### Enforced Business Rules
 1. **Strict Portfolio Ownership:** Users (including organization admins) may only view, edit, delete, or analyze their **own** portfolios. Direct URL requests to another user's portfolio (`/portfolios/:id`) are rejected on the server.
@@ -40,8 +40,8 @@
   - **Production & CI:** PostgreSQL `16` (`pg ~> 1.1`)
   - **Local Development & Test (Zero-Config Default):** SQLite `3.54` (`sqlite3 >= 2.1`), automatically switching to PostgreSQL whenever `DATABASE_URL` is set
 - **External Integrations:**
-  - **CoinGecko Simple Price API** (`app/services/coin_gecko_service.rb`) with 2-minute cache and resilient reference-price fallback
-  - **Google Gemini REST API** (`app/services/gemini_analysis_service.rb`, default model `gemini-2.5-flash`) with deterministic quantitative HHI heuristic fallback when `GEMINI_API_KEY` is unset locally
+  - **Multi-Source Real-Time Price Feed** (`app/services/coin_gecko_service.rb`) — Primary CoinGecko API with automatic real-time Coinbase & Binance Vision spot failover, per-coin caching, and 24h last-known-good retention
+  - **Multi-Provider AI Agent Gateway** (`app/services/ai_provider_client.rb`, `app/services/gemini_analysis_service.rb`, `app/services/gemini_chat_service.rb`) — Supports OpenRouter (`sk-or-...`), Groq (`gsk_...`), GitHub Models (`github_pat_...`), DeepSeek (`sk-...`), and deterministic quantitative HHI heuristic fallback when `AI_API_KEY` is unset locally
 - **Testing & Quality:** RSpec (`rspec-rails 8.1`), Cucumber (`cucumber-rails 4.2`), FactoryBot, WebMock, SimpleCov, Brakeman
 
 ---
@@ -62,7 +62,7 @@ bin/rails server
 
 ### Optional Environment Variables
 No API keys are required to run the app or test suite locally:
-- `GEMINI_API_KEY` *(optional)* — Connects `GeminiAnalysisService` to live Google Gemini (`gemini-2.5-flash`). When omitted locally, the service automatically computes deterministic quantitative risk/diversification scores and recommendations.
+- `AI_API_KEY` *(optional)* — Connects the AI Agent (both report generation and interactive chat) to OpenRouter (`sk-or-...`), Groq (`gsk_...`), GitHub Models (`github_pat_...`), or DeepSeek (`sk-...`). When omitted locally, the service automatically computes deterministic quantitative risk/diversification scores and contextual responses.
 - `COINGECKO_API_KEY` *(optional)* — Optional CoinGecko Demo API key header (`x-cg-demo-api-key`); the public CoinGecko endpoint + built-in fallback work without a key.
 - `DATABASE_URL` *(optional)* — Point local dev/test to PostgreSQL (e.g., `postgres://localhost/portfolio_analyst_development`).
 
@@ -133,8 +133,8 @@ This repository includes a production-ready **Render Blueprint** (`render.yaml`)
    - `portfolio-analyst-db` (Managed PostgreSQL database)
    - `portfolio-analyst` (Ruby Web Service running Puma)
 4. When prompted for `sync: false` environment variables:
-   - Enter your `GEMINI_API_KEY` (from Google AI Studio) — or leave blank to use built-in quantitative heuristic analysis.
-   - Optionally enter `COINGECKO_API_KEY` (or leave blank to use the public CoinGecko endpoint).
+   - Enter your `AI_API_KEY` (e.g., from OpenRouter `sk-or-v1-...` or Groq `gsk_...`) — or leave blank to use built-in quantitative heuristic analysis.
+   - Optionally enter `COINGECKO_API_KEY` (or leave blank to use the built-in public multi-feed price client).
 5. Click **Apply**. Render will run `./bin/render-build.sh` (bundle install, asset precompilation, `db:migrate`, and idempotent `db:seed`) and publish your public HTTPS URL!
 
 ### Option B: Manual Render Web Service Setup
@@ -149,7 +149,7 @@ This repository includes a production-ready **Render Blueprint** (`render.yaml`)
    - `RAILS_ENV` = `production`
    - `RAILS_SERVE_STATIC_FILES` = `true`
    - `RUN_SEEDS_ON_DEPLOY` = `true`
-   - `GEMINI_API_KEY` = *(Your Gemini API key)*
+   - `AI_API_KEY` = *(Your OpenRouter / Groq / AI provider API key)*
 
 ---
 

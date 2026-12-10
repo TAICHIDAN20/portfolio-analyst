@@ -74,7 +74,7 @@
     <% if @valuation.holdings_breakdown.empty? %>
       <div class="card-body p-5 text-center">
         <p class="text-muted mb-3">
-          This portfolio has no holdings yet. Add at least one cryptocurrency holding before generating a Gemini AI report.
+          This portfolio has no holdings yet. Add at least one cryptocurrency holding before generating an AI Agent report.
         </p>
         <%= link_to "Add First Holding", new_portfolio_holding_path(@portfolio), class: "btn btn-primary fw-semibold" %>
       </div>
@@ -130,7 +130,7 @@
   <div class="card pa-card bg-white">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
       <div>
-        <h2 class="h5 fw-bold mb-0"><i class="bi bi-stars text-primary me-1"></i>Immutable Gemini AI Reports</h2>
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-stars text-primary me-1"></i>Immutable AI Agent Reports</h2>
         <div class="small text-muted">Generated reports are locked permanently as point-in-time audit records.</div>
       </div>
       <span class="badge bg-secondary-subtle text-secondary-emphasis border">
@@ -143,7 +143,7 @@
         <div class="text-center py-4 text-muted">
           No AI analysis reports generated yet.
           <% if @portfolio.ready_for_analysis? %>
-            Click <strong>Generate AI Analysis</strong> above to run Gemini diagnostics.
+            Click <strong>Generate AI Analysis</strong> above to run AI Agent diagnostics.
           <% else %>
             Add at least one holding first to unlock AI portfolio analysis.
           <% end %>
@@ -174,14 +174,14 @@
     </div>
   </div>
 
-  <!-- Embedded Interactive AI Advisor Chat for This Portfolio -->
+  <!-- Embedded Interactive AI Agent Chat for This Portfolio -->
   <div class="card pa-card bg-white mt-4" id="ai-advisor-chat">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
       <div>
-        <h2 class="h5 fw-bold mb-0"><i class="bi bi-chat-dots-fill text-primary me-1"></i>Talk to Gemini AI About <%= @portfolio.name %></h2>
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-chat-dots-fill text-primary me-1"></i>Talk to AI Agent About <%= @portfolio.name %></h2>
         <div class="small text-muted">Ask follow-up questions about this portfolio's holdings, risk, or profit/loss.</div>
       </div>
-      <%= link_to "Open Full AI Chat", ai_chat_path(portfolio_id: @portfolio.id), class: "btn btn-sm btn-outline-primary fw-semibold" %>
+      <%= link_to "Open Full AI Agent Chat", ai_chat_path(portfolio_id: @portfolio.id), class: "btn btn-sm btn-outline-primary fw-semibold" %>
     </div>
 
     <div class="card-body">
@@ -190,7 +190,7 @@
           <% @portfolio_messages.each do |msg| %>
             <div class="p-3 rounded-3 <%= msg.user? ? 'bg-primary-subtle text-dark ms-md-5' : 'bg-light border me-md-5' %>">
               <div class="small fw-bold mb-1 <%= msg.user? ? 'text-primary' : 'text-secondary' %>">
-                <%= msg.user? ? "You" : "Gemini AI Advisor" %>
+                <%= msg.user? ? "You" : "AI Agent" %>
               </div>
               <div class="small"><%= simple_format(msg.content, class: "mb-0") %></div>
             </div>
@@ -201,9 +201,9 @@
       <%= form_with scope: :ai_message, url: ai_messages_path, method: :post, local: true, class: "d-flex gap-2" do |f| %>
         <%= f.hidden_field :portfolio_id, value: @portfolio.id %>
         <%= hidden_field_tag :return_to_portfolio, "1" %>
-        <%= f.label :content, "Ask Gemini AI", class: "visually-hidden" %>
-        <%= f.text_field :content, class: "form-control", placeholder: "Ask Gemini AI about #{@portfolio.name} (e.g., What is my biggest risk here?)...", required: true %>
-        <%= f.submit "Ask AI", class: "btn btn-primary px-4 fw-semibold" %>
+        <%= f.label :content, "Ask AI Agent", class: "visually-hidden" %>
+        <%= f.text_field :content, class: "form-control", placeholder: "Ask AI Agent about #{@portfolio.name} (e.g., What is my biggest risk here?)...", required: true %>
+        <%= f.submit "Ask AI Agent", class: "btn btn-primary px-4 fw-semibold" %>
       <% end %>
     </div>
   </div>

@@ -35,13 +35,13 @@ Feature: Gemini AI Portfolio Analysis and Immutability Rules
     Then I should see "AI reports are immutable after generation."
     And the latest AI report for "Alpha Core" should remain unchanged
 
-  Scenario: Signed-in investor talks to the Gemini AI Advisor in their webpage
+  Scenario: Signed-in investor talks to the AI Agent in their webpage
     Given "alice@alphaquant.club" has a portfolio "Alpha Core" with 1.0 "BTC" bought at 65000.00
     And Gemini AI Chat API replies "Your 1.0 BTC position in Alpha Core is up +$27,000; consider adding ETH or USDC to reduce single-coin risk."
     And I am signed in as "alice@alphaquant.club" with password "Password123!"
-    When I follow "AI Advisor Chat"
-    And I fill in "Ask AI Advisor" with "How is my Alpha Core risk and profit?"
+    When I follow "AI Agent Chat"
+    And I fill in "Ask AI Agent" with "How is my Alpha Core risk and profit?"
     And I press "Send"
-    Then I should see "AI Advisor replied."
+    Then I should see "AI Agent replied."
     And I should see "How is my Alpha Core risk and profit?"
     And I should see "Your 1.0 BTC position in Alpha Core is up +$27,000"

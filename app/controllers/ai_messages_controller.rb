@@ -15,12 +15,12 @@ class AiMessagesController < ApplicationController
   def create
     prompt = params.dig(:ai_message, :content).to_s.strip
     if prompt.blank?
-      redirect_back_target(alert: "Please enter a question for the AI Advisor.")
+      redirect_back_target(alert: "Please enter a question for the AI Agent.")
       return
     end
 
     GeminiChatService.new(user: current_user, portfolio: @selected_portfolio).call(prompt)
-    redirect_back_target(notice: "AI Advisor replied.")
+    redirect_back_target(notice: "AI Agent replied.")
   end
 
   def clear

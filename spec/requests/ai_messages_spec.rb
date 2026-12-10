@@ -12,10 +12,10 @@ RSpec.describe "AI Advisor Chat (AiMessages)", type: :request do
       .to_return(status: 200, body: { bitcoin: { usd: 91_000 }, ethereum: { usd: 3_500 } }.to_json)
   end
 
-  it "renders the interactive AI Advisor Chat webpage and exchanges messages" do
+  it "renders the interactive AI Agent Chat webpage and exchanges messages" do
     get ai_chat_path
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Gemini AI Portfolio Advisor")
+    expect(response.body).to include("AI Agent Portfolio Chat & Analysis")
 
     expect {
       post ai_messages_path, params: {

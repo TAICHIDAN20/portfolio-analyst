@@ -29,7 +29,5 @@ services:
         value: "true"
       - key: AI_API_KEY
         sync: false
-      - key: GEMINI_API_KEY
-        sync: false
       - key: COINGECKO_API_KEY
         sync: false

@@ -1,5 +1,16 @@
 require "active_support/core_ext/integer/time"
 
+env_file = File.expand_path("../../.env", __dir__)
+if File.exist?(env_file)
+  File.foreach(env_file) do |line|
+    stripped = line.strip
+    next if stripped.empty? || stripped.start_with?("#")
+
+    key, value = stripped.split("=", 2)
+    ENV[key.strip] ||= value.to_s.strip.gsub(/\A['"]|['"]\z/, "") if key && !key.strip.empty?
+  end
+end
+
 Rails.application.configure do
   # Configure 'rails notes' to inspect Cucumber files
   config.annotations.register_directories('features')
