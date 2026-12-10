@@ -18,7 +18,8 @@
 - **Users (`User`)** authenticate with **Devise** and belong to **exactly one** organization (`organization_id` NOT NULL).
 - **Roles:**
   1. `admin` — Views all members in their own organization and aggregate club-wide portfolio statistics on the Organization Admin Dashboard (`/admin`), plus manages their own personal portfolios.
-  2. `investor` — Creates and manages personal portfolios, crypto holdings, CoinGecko market valuations, and immutable Gemini AI diagnostic reports.
+  2. `supervisor` — **Strictly Read-Only Club Supervisor** (`/supervisor`). Inspects club members' portfolio performances, holdings, profit/loss, and AI risk/diversification scores within their own organization, but **cannot create, edit, or delete** any portfolios, holdings, or AI records.
+  3. `investor` — Creates and manages personal portfolios, crypto holdings, CoinGecko market valuations, immutable Gemini AI diagnostic reports, and talks interactively with the **Gemini AI Portfolio Advisor** (`/ai_chat`). Investors cannot inspect other members' accounts or portfolios.
 
 ### Enforced Business Rules
 1. **Strict Portfolio Ownership:** Users (including organization admins) may only view, edit, delete, or analyze their **own** portfolios. Direct URL requests to another user's portfolio (`/portfolios/:id`) are rejected on the server.
@@ -74,9 +75,11 @@ Running `bin/rails db:seed` idempotently populates two isolated investment clubs
 | Organization | Role | Email | Default Demo Password | Seeded Data Highlights |
 | :--- | :--- | :--- | :--- | :--- |
 | **Alpha Quant Club** | **Admin** | `admin@alphaquant.club` | `Password123!` | Club Benchmark Index (`BTC`, `ETH`) + Admin Dashboard access |
-| **Alpha Quant Club** | **Investor** | `alice@alphaquant.club` | `Password123!` | 2 portfolios (`Core Layer-1 Growth`, `DeFi Infrastructure Basket`) + Immutable AI Report |
+| **Alpha Quant Club** | **Supervisor (Read-Only)** | `supervisor@alphaquant.club` | `Password123!` | Read-only Oversight Portal (`/supervisor`) inspecting Alpha Quant member performances & risk |
+| **Alpha Quant Club** | **Investor** | `alice@alphaquant.club` | `Password123!` | 2 portfolios (`Core Layer-1 Growth`, `DeFi Infrastructure Basket`) + Immutable AI Report + AI Chat |
 | **Alpha Quant Club** | **Investor** | `bob@alphaquant.club` | `Password123!` | `Conservative Reserve` + empty `New Research Watchlist` (demos empty-portfolio AI block) |
 | **Harbour Peak Ventures** | **Admin** | `admin@harbourpeak.club` | `Password123!` | Harbour Macro Reference (`BTC`, `USDC`) + Isolated Harbour Admin Dashboard |
+| **Harbour Peak Ventures** | **Supervisor (Read-Only)** | `supervisor@harbourpeak.club` | `Password123!` | Read-only Oversight Portal (`/supervisor`) inspecting Harbour Peak member performances & risk |
 | **Harbour Peak Ventures** | **Investor** | `charlie@harbourpeak.club` | `Password123!` | `Altcoin Momentum` (`SOL`, `ADA`, `DOT`) + Immutable AI Report |
 | **Harbour Peak Ventures** | **Investor** | `diana@harbourpeak.club` | `Password123!` | `Balanced Crypto Index` (`BTC`, `ETH`, `USDC`) |
 

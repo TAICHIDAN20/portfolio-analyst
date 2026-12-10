@@ -1,7 +1,7 @@
 class HomeController < ApplicationController
   def index
     if user_signed_in?
-      redirect_to portfolios_path
+      redirect_to(current_user.supervisor? ? supervisor_dashboard_path : portfolios_path)
       return
     end
 

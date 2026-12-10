@@ -4,6 +4,7 @@ class Portfolio < ApplicationRecord
 
   has_many :holdings, dependent: :destroy
   has_many :ai_reports, dependent: :delete_all
+  has_many :ai_messages, dependent: :destroy
 
   validates :name, presence: true,
                    length: { maximum: 100 },

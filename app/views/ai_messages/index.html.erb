@@ -1,0 +1,121 @@
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <div class="text-uppercase small fw-bold text-primary mb-1">
+        <i class="bi bi-chat-dots-fill me-1"></i>Interactive Portfolio AI Assistant
+      </div>
+      <h1 class="h3 fw-bold mb-0">Gemini AI Portfolio Advisor</h1>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <% if ENV["GEMINI_API_KEY"].present? %>
+        <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-3 py-2">
+          <i class="bi bi-lightning-charge-fill me-1"></i>Gemini Live LLM Connected
+        </span>
+      <% else %>
+        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-3 py-2">
+          <i class="bi bi-cpu me-1"></i>Contextual Portfolio AI Active (Set GEMINI_API_KEY for Live Gemini LLM)
+        </span>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Context Sidebar -->
+    <div class="col-lg-4">
+      <div class="card pa-card bg-white p-4 mb-3">
+        <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Portfolio Context</h2>
+        <%= form_with url: ai_chat_path, method: :get, local: true, class: "mb-3" do |f| %>
+          <%= f.label :portfolio_id, "Select Portfolio Scope", class: "form-label small fw-semibold" %>
+          <div class="input-group">
+            <%= f.select :portfolio_id,
+                         options_for_select([["All My Portfolios (#{@portfolios.size})", ""]] + @portfolios.map { |p| [p.name, p.id] }, @selected_portfolio&.id),
+                         {},
+                         class: "form-select" %>
+            <%= f.submit "Switch", class: "btn btn-outline-primary fw-semibold" %>
+          </div>
+        <% end %>
+
+        <div class="border-top pt-3">
+          <div class="small text-muted">Active Context Valuation</div>
+          <div class="h4 fw-bold mb-1"><%= format_usd(@context_aggregate[:total_value]) %></div>
+          <div class="small <%= pnl_text_class(@context_aggregate[:profit_loss]) %> mb-2">
+            P/L: <%= format_signed_usd(@context_aggregate[:profit_loss]) %> (<%= format_signed_pct(@context_aggregate[:return_percentage]) %>)
+          </div>
+          <p class="small text-muted mb-0">
+            The AI Advisor automatically reads your live CoinGecko prices, holdings, weights, and risk scores to answer your questions.
+          </p>
+        </div>
+      </div>
+
+      <div class="card pa-card bg-white p-4">
+        <h2 class="h6 fw-bold text-uppercase text-muted mb-2">Quick Prompts</h2>
+        <div class="vstack gap-2">
+          <% [
+            "What is my biggest concentration risk right now?",
+            "How can I improve my portfolio diversification?",
+            "Summarize my current profit and loss performance."
+          ].each do |sample_prompt| %>
+            <%= form_with url: ai_messages_path, method: :post, local: true do %>
+              <%= hidden_field_tag "ai_message[portfolio_id]", @selected_portfolio&.id %>
+              <%= hidden_field_tag "ai_message[content]", sample_prompt %>
+              <button type="submit" class="btn btn-sm btn-outline-secondary text-start w-100">
+                <i class="bi bi-magic me-1 text-primary"></i><%= sample_prompt %>
+              </button>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Chat Panel -->
+    <div class="col-lg-8">
+      <div class="card pa-card bg-white d-flex flex-column" style="min-height: 540px;">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <div>
+            <span class="fw-bold">
+              Chatting about: <%= @selected_portfolio ? @selected_portfolio.name : "All My Portfolios" %>
+            </span>
+          </div>
+          <% if @messages.any? %>
+            <%= button_to "Clear Chat", clear_ai_messages_path(portfolio_id: @selected_portfolio&.id), method: :delete, class: "btn btn-sm btn-outline-secondary" %>
+          <% end %>
+        </div>
+
+        <div class="card-body p-4 flex-grow-1 overflow-auto" style="max-height: 440px;" id="ai-chat-messages">
+          <% if @messages.empty? %>
+            <div class="text-center text-muted py-5">
+              <div class="fs-1 text-primary mb-2"><i class="bi bi-robot"></i></div>
+              <h3 class="h5 fw-bold text-dark">Ask Gemini About Your Portfolio</h3>
+              <p class="small mb-0">
+                Ask about your risk exposure, diversification weights, unrealized profit/loss, or rebalancing ideas.
+              </p>
+            </div>
+          <% else %>
+            <div class="vstack gap-3">
+              <% @messages.each do |msg| %>
+                <div class="d-flex <%= msg.user? ? 'justify-content-end' : 'justify-content-start' %>">
+                  <div class="p-3 rounded-4 shadow-sm <%= msg.user? ? 'bg-primary text-white' : 'bg-light border text-dark' %>" style="max-width: 82%;">
+                    <div class="small fw-bold mb-1 <%= msg.user? ? 'text-white-50' : 'text-primary' %>">
+                      <%= msg.user? ? "You" : "Gemini AI Advisor" %>
+                    </div>
+                    <div><%= simple_format(msg.content, class: "mb-0") %></div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="card-footer bg-white p-3">
+          <%= form_with scope: :ai_message, url: ai_messages_path, method: :post, local: true, class: "d-flex gap-2" do |f| %>
+            <%= f.hidden_field :portfolio_id, value: @selected_portfolio&.id %>
+            <%= f.label :content, "Ask AI Advisor", class: "visually-hidden" %>
+            <%= f.text_field :content, class: "form-control", placeholder: "Type a question about your portfolio risk, diversification, or profit/loss...", required: true, autocomplete: "off" %>
+            <%= f.submit "Send", class: "btn btn-primary px-4 fw-semibold" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

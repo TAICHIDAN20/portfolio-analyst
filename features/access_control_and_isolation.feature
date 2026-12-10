@@ -10,12 +10,14 @@ Feature: Multi-Tenant Access Control and Organization Isolation
       | Alpha Quant Club      | Quantitative digital-asset research club |
       | Harbour Peak Ventures | Multi-strategy student investment club   |
     And the following users exist:
-      | email                   | password     | role     | organization          |
-      | admin@alphaquant.club   | Password123! | admin    | Alpha Quant Club      |
-      | alice@alphaquant.club   | Password123! | investor | Alpha Quant Club      |
-      | bob@alphaquant.club     | Password123! | investor | Alpha Quant Club      |
-      | admin@harbourpeak.club  | Password123! | admin    | Harbour Peak Ventures |
-      | charlie@harbourpeak.club| Password123! | investor | Harbour Peak Ventures |
+      | email                        | password     | role       | organization          |
+      | admin@alphaquant.club        | Password123! | admin      | Alpha Quant Club      |
+      | supervisor@alphaquant.club   | Password123! | supervisor | Alpha Quant Club      |
+      | alice@alphaquant.club        | Password123! | investor   | Alpha Quant Club      |
+      | bob@alphaquant.club          | Password123! | investor   | Alpha Quant Club      |
+      | admin@harbourpeak.club       | Password123! | admin      | Harbour Peak Ventures |
+      | supervisor@harbourpeak.club  | Password123! | supervisor | Harbour Peak Ventures |
+      | charlie@harbourpeak.club     | Password123! | investor   | Harbour Peak Ventures |
     And "alice@alphaquant.club" has a portfolio "Alice Private Vault" with 2.0 "BTC" bought at 60000.00
     And "charlie@harbourpeak.club" has a portfolio "Charlie Harbour Fund" with 40.0 "ETH" bought at 2500.00
 
@@ -51,3 +53,25 @@ Feature: Multi-Tenant Access Control and Organization Isolation
     And I press "Search"
     Then I should see "alice@alphaquant.club"
     And the members table should not list "bob@alphaquant.club"
+
+  Scenario: Investor is denied access to the Club Supervisor Portal
+    Given I am signed in as "bob@alphaquant.club" with password "Password123!"
+    When I directly visit the Supervisor Portal
+    Then I should see "Access denied. Only Club Supervisors can inspect club member performances and risk details."
+
+  Scenario: Club Supervisor inspects member performances, risk, and holdings in strictly read-only mode
+    Given "Alice Private Vault" has an AI report with risk score 64 and diversification score 75
+    And I am signed in as "supervisor@alphaquant.club" with password "Password123!"
+    Then I should see "Club Supervisor Oversight Portal"
+    And I should see "Read-Only Supervisor Mode"
+    And I should see "alice@alphaquant.club"
+    And I should see "64/100"
+    And I should not see "charlie@harbourpeak.club"
+    When I inspect club member "alice@alphaquant.club"
+    Then I should see "Alice Private Vault"
+    And I should see "Read-Only Member Inspection"
+    When I follow "Inspect Holdings & Risk History"
+    Then I should see "BTC"
+    And I should see "No Edits Permitted"
+    When I attempt to create a portfolio as a supervisor
+    Then I should see "Read-only access: Club Supervisors can inspect club performance and risk, but cannot create or modify records."

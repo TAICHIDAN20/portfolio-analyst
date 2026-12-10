@@ -1,0 +1,84 @@
+<div class="container py-4">
+  <div class="mb-3 d-flex justify-content-between align-items-center">
+    <%= link_to "&larr; Back to Supervisor Portal".html_safe, supervisor_dashboard_path, class: "text-decoration-none small fw-semibold" %>
+    <span class="badge bg-info text-dark"><i class="bi bi-eye-fill me-1"></i>Read-Only Member Inspection</span>
+  </div>
+
+  <div class="card pa-card bg-white p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <div class="small text-muted text-uppercase fw-semibold"><%= @organization.name %> &bull; Member Profile</div>
+        <h1 class="h3 fw-bold mb-1"><%= @member.email %></h1>
+        <span class="badge bg-secondary text-uppercase"><%= @member.role %></span>
+      </div>
+      <div class="d-flex flex-wrap gap-4">
+        <div>
+          <div class="small text-muted">Aggregate Value</div>
+          <div class="h4 fw-bold mb-0"><%= format_usd(@member_aggregate[:total_value]) %></div>
+        </div>
+        <div>
+          <div class="small text-muted">Aggregate Cost</div>
+          <div class="h4 fw-bold mb-0"><%= format_usd(@member_aggregate[:total_cost]) %></div>
+        </div>
+        <div>
+          <div class="small text-muted">Total Performance</div>
+          <div class="h4 fw-bold mb-0 <%= pnl_text_class(@member_aggregate[:profit_loss]) %>">
+            <%= format_signed_usd(@member_aggregate[:profit_loss]) %> (<%= format_signed_pct(@member_aggregate[:return_percentage]) %>)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h5 fw-bold mb-3">Member Portfolios (<%= @portfolios.size %>)</h2>
+
+  <% if @portfolios.empty? %>
+    <div class="card pa-card bg-white p-4 text-muted text-center">
+      This member has not created any portfolios yet.
+    </div>
+  <% else %>
+    <div class="row g-4">
+      <% @portfolios.each do |portfolio| %>
+        <% val = @member_aggregate[:valuations][portfolio] %>
+        <% report = portfolio.latest_ai_report %>
+        <div class="col-md-6">
+          <div class="card pa-card bg-white h-100 p-4 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h3 class="h5 fw-bold mb-0"><%= portfolio.name %></h3>
+              <span class="badge bg-light text-secondary border"><%= pluralize(portfolio.holdings.size, "holding") %></span>
+            </div>
+
+            <div class="row g-2 my-2">
+              <div class="col-6">
+                <div class="small text-muted">Market Value</div>
+                <div class="h5 fw-bold mb-0"><%= format_usd(val.total_value) %></div>
+              </div>
+              <div class="col-6">
+                <div class="small text-muted">Profit / Loss</div>
+                <div class="h6 fw-bold mb-0 <%= pnl_text_class(val.profit_loss) %>">
+                  <%= format_signed_usd(val.profit_loss) %> (<%= format_signed_pct(val.return_percentage) %>)
+                </div>
+              </div>
+            </div>
+
+            <% if report.present? %>
+              <div class="border rounded-3 p-3 bg-light my-2 small">
+                <div class="d-flex gap-2 mb-2">
+                  <span class="badge <%= risk_badge_class(report.risk_score) %>">Risk: <%= report.risk_score %>/100 (<%= report.risk_level %>)</span>
+                  <span class="badge <%= diversification_badge_class(report.diversification_score) %>">Div: <%= report.diversification_score %>/100</span>
+                </div>
+                <div class="text-secondary"><%= truncate(report.recommendation, length: 160) %></div>
+              </div>
+            <% else %>
+              <div class="small text-muted fst-italic my-2">No AI risk report generated for this portfolio yet.</div>
+            <% end %>
+
+            <div class="mt-auto pt-3 border-top">
+              <%= link_to "Inspect Holdings & Risk History", supervisor_portfolio_path(portfolio), class: "btn btn-sm btn-outline-primary fw-semibold" %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

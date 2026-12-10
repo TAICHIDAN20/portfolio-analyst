@@ -9,6 +9,7 @@ module Admin
 
       @total_users_count = @all_org_users.size
       @admins_count = @all_org_users.count(&:admin?)
+      @supervisors_count = @all_org_users.count(&:supervisor?)
       @investors_count = @all_org_users.count(&:investor?)
 
       @org_portfolios = @all_org_users.flat_map(&:portfolios)

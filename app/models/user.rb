@@ -6,8 +6,13 @@ class User < ApplicationRecord
   has_many :portfolios, dependent: :destroy
   has_many :holdings, through: :portfolios
   has_many :ai_reports, through: :portfolios
+  has_many :ai_messages, dependent: :destroy
 
-  enum :role, { investor: "investor", admin: "admin" }, default: :investor, validate: true
+  enum :role, {
+    investor: "investor",
+    supervisor: "supervisor",
+    admin: "admin"
+  }, default: :investor, validate: true
 
   validates :role, presence: true
 end

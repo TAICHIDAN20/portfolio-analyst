@@ -1,0 +1,142 @@
+<div class="container py-4">
+  <!-- Read-Only Supervisor Banner -->
+  <div class="alert alert-info d-flex align-items-center justify-content-between flex-wrap gap-2 shadow-sm mb-4">
+    <div>
+      <i class="bi bi-eye-fill me-2"></i>
+      <strong>Read-Only Supervisor Mode:</strong> You can inspect all member performances, holdings, and AI risk profiles inside <strong><%= @organization.name %></strong>, without modifying any records.
+    </div>
+    <span class="badge bg-dark">READ-ONLY OVERSIGHT</span>
+  </div>
+
+  <!-- Header -->
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+    <div>
+      <div class="text-uppercase small fw-bold text-primary mb-1">
+        <i class="bi bi-clipboard2-data me-1"></i>Club Supervisor Oversight Portal
+      </div>
+      <h1 class="h3 fw-bold mb-1"><%= @organization.name %> &mdash; Performance & Risk Monitor</h1>
+      <p class="text-muted mb-0"><%= @organization.description %></p>
+    </div>
+    <span class="badge <%= @aggregate[:price_source] == :live ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis' %> px-3 py-2">
+      <i class="bi bi-broadcast me-1"></i>
+      <%= @aggregate[:price_source] == :live ? "CoinGecko Live Valuation" : "Reference Market Valuation" %>
+    </span>
+  </div>
+
+  <!-- Club Oversight KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="card pa-kpi-card bg-white p-3 h-100">
+        <div class="text-muted small">Monitored Club Accounts</div>
+        <div class="h3 fw-bold mb-1"><%= @club_members.size %></div>
+        <div class="small text-muted"><%= @org_portfolios.size %> total portfolios</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card pa-kpi-card bg-white p-3 h-100">
+        <div class="text-muted small">Club Market Value (AUM)</div>
+        <div class="h3 fw-bold mb-1"><%= format_usd(@aggregate[:total_value]) %></div>
+        <div class="small text-muted">Cost: <%= format_usd(@aggregate[:total_cost]) %></div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card pa-kpi-card bg-white p-3 h-100">
+        <div class="text-muted small">Club Performance (P/L)</div>
+        <div class="h3 fw-bold mb-1 <%= pnl_text_class(@aggregate[:profit_loss]) %>">
+          <%= format_signed_usd(@aggregate[:profit_loss]) %>
+        </div>
+        <div class="small <%= pnl_text_class(@aggregate[:return_percentage]) %>">
+          Return: <%= format_signed_pct(@aggregate[:return_percentage]) %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card pa-kpi-card bg-white p-3 h-100">
+        <div class="text-muted small">Club AI Risk Profile</div>
+        <% if @avg_risk_score.present? %>
+          <div class="h3 fw-bold mb-1"><%= @avg_risk_score %> <span class="fs-6 text-muted">/ 100</span></div>
+          <div class="small text-muted">
+            Avg Div: <%= @avg_diversification_score %>/100 &bull; <%= @high_risk_portfolios_count %> high-risk
+          </div>
+        <% else %>
+          <div class="h5 fw-bold text-muted mb-1">No Reports Yet</div>
+          <div class="small text-muted">Awaiting member AI diagnostics</div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Performance & Risk Directory -->
+  <div class="card pa-card bg-white">
+    <div class="card-header bg-white py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+      <div>
+        <h2 class="h5 fw-bold mb-0">Club Member Performances & Risk Scores</h2>
+        <div class="small text-muted">Click any member to inspect their portfolios, holdings, and AI risk assessments (read-only).</div>
+      </div>
+
+      <%= form_with url: supervisor_dashboard_path, method: :get, local: true, class: "d-flex gap-2" do |f| %>
+        <%= f.text_field :query, value: params[:query], class: "form-control form-control-sm", placeholder: "Search member email..." %>
+        <%= f.submit "Filter", class: "btn btn-sm btn-outline-primary fw-semibold" %>
+      <% end %>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="supervisor-members-table">
+        <thead class="table-light small text-uppercase text-muted">
+          <tr>
+            <th class="ps-4">Member Email</th>
+            <th>Role</th>
+            <th class="text-end">Portfolios</th>
+            <th class="text-end">Cost Basis</th>
+            <th class="text-end">Market Value</th>
+            <th class="text-end">Net P/L & Return</th>
+            <th class="text-center">Avg Risk</th>
+            <th class="text-center">Avg Div</th>
+            <th class="text-end pe-4">Inspection</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @member_summaries.each do |entry| %>
+            <% member = entry[:user] %>
+            <tr>
+              <td class="ps-4 fw-semibold"><%= member.email %></td>
+              <td>
+                <span class="badge <%= member.admin? ? 'bg-warning text-dark' : 'bg-secondary' %> text-uppercase">
+                  <%= member.role %>
+                </span>
+              </td>
+              <td class="text-end"><%= entry[:portfolios_count] %> (<%= entry[:holdings_count] %> assets)</td>
+              <td class="text-end"><%= format_usd(entry[:total_cost]) %></td>
+              <td class="text-end fw-bold"><%= format_usd(entry[:total_value]) %></td>
+              <td class="text-end">
+                <span class="badge <%= pnl_badge_class(entry[:profit_loss]) %>">
+                  <%= format_signed_usd(entry[:profit_loss]) %> (<%= format_signed_pct(entry[:return_percentage]) %>)
+                </span>
+              </td>
+              <td class="text-center">
+                <% if entry[:avg_risk_score] %>
+                  <span class="badge <%= risk_badge_class(entry[:avg_risk_score]) %>"><%= entry[:avg_risk_score] %>/100</span>
+                <% else %>
+                  <span class="text-muted small">N/A</span>
+                <% end %>
+              </td>
+              <td class="text-center">
+                <% if entry[:avg_diversification_score] %>
+                  <span class="badge <%= diversification_badge_class(entry[:avg_diversification_score]) %>"><%= entry[:avg_diversification_score] %>/100</span>
+                <% else %>
+                  <span class="text-muted small">N/A</span>
+                <% end %>
+              </td>
+              <td class="text-end pe-4">
+                <%= link_to "Inspect Details", supervisor_member_path(member), class: "btn btn-sm btn-outline-primary fw-semibold" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

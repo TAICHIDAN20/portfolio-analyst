@@ -10,7 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_120005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_130001) do
+  create_table "ai_messages", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "portfolio_id"
+    t.string "sender_role", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portfolio_id"], name: "index_ai_messages_on_portfolio_id"
+    t.index ["user_id", "created_at"], name: "index_ai_messages_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_ai_messages_on_user_id"
+  end
+
   create_table "ai_reports", force: :cascade do |t|
     t.integer "portfolio_id", null: false
     t.integer "risk_score", null: false
@@ -65,6 +77,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120005) do
     t.index ["role"], name: "index_users_on_role"
   end
 
+  add_foreign_key "ai_messages", "portfolios"
+  add_foreign_key "ai_messages", "users"
   add_foreign_key "ai_reports", "portfolios"
   add_foreign_key "holdings", "portfolios"
   add_foreign_key "portfolios", "users"

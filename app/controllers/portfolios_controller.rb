@@ -1,5 +1,6 @@
 class PortfoliosController < ApplicationController
   before_action :authenticate_user!
+  before_action :enforce_non_supervisor!
   before_action -> { set_and_authorize_portfolio!(:id) }, only: [ :show, :edit, :update, :destroy ]
 
   def index
@@ -16,6 +17,7 @@ class PortfoliosController < ApplicationController
   def show
     @valuation = PortfolioValuationService.new(@portfolio).call
     @ai_reports = @portfolio.ai_reports.order(created_at: :desc, id: :desc)
+    @portfolio_messages = current_user.ai_messages.where(portfolio_id: @portfolio.id).order(created_at: :asc, id: :asc).last(10)
     @holding = @portfolio.holdings.build
   end
 

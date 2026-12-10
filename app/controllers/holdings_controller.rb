@@ -1,5 +1,6 @@
 class HoldingsController < ApplicationController
   before_action :authenticate_user!
+  before_action :enforce_non_supervisor!
   before_action -> { set_and_authorize_portfolio!(:portfolio_id) }
   before_action :set_holding!, only: [ :edit, :update, :destroy ]
 

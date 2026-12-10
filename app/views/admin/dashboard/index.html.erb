@@ -24,7 +24,7 @@
       <div class="card pa-kpi-card bg-white p-3 h-100">
         <div class="text-muted small">Club Members</div>
         <div class="h3 fw-bold mb-1"><%= @total_users_count %></div>
-        <div class="small text-muted"><%= @admins_count %> Admin(s) &bull; <%= @investors_count %> Investor(s)</div>
+        <div class="small text-muted"><%= @admins_count %> Admin(s) &bull; <%= @supervisors_count %> Supervisor(s) &bull; <%= @investors_count %> Investor(s)</div>
       </div>
     </div>
 
@@ -135,7 +135,7 @@
 
       <%= form_with url: admin_dashboard_path, method: :get, local: true, class: "d-flex gap-2" do |f| %>
         <%= f.text_field :query, value: params[:query], class: "form-control form-control-sm", placeholder: "Filter by email..." %>
-        <%= f.select :role, options_for_select([["All Roles", ""], ["Admin", "admin"], ["Investor", "investor"]], params[:role]), {}, class: "form-select form-select-sm" %>
+        <%= f.select :role, options_for_select([["All Roles", ""], ["Admin", "admin"], ["Supervisor", "supervisor"], ["Investor", "investor"]], params[:role]), {}, class: "form-select form-select-sm" %>
         <%= f.submit "Search", class: "btn btn-sm btn-outline-primary fw-semibold" %>
       <% end %>
     </div>
@@ -162,7 +162,8 @@
             <tr>
               <td class="ps-4 fw-semibold"><%= member.email %></td>
               <td>
-                <span class="badge <%= member.admin? ? 'bg-warning text-dark' : 'bg-secondary' %> text-uppercase">
+                <% badge_cls = member.admin? ? 'bg-warning text-dark' : (member.supervisor? ? 'bg-info text-dark' : 'bg-secondary') %>
+                <span class="badge <%= badge_cls %> text-uppercase">
                   <%= member.role %>
                 </span>
               </td>

@@ -41,6 +41,31 @@ Given("Gemini AI API returns risk score {int}, diversification score {int}, and 
     .to_return(status: 200, body: payload.to_json, headers: { "Content-Type" => "application/json" })
 end
 
+Given("Gemini AI Chat API replies {string}") do |reply_text|
+  @stubbed_gemini_key = true
+  ENV["GEMINI_API_KEY"] = "cucumber-test-gemini-key"
+  payload = {
+    candidates: [
+      {
+        content: {
+          parts: [ { text: reply_text } ]
+        }
+      }
+    ]
+  }
+  stub_request(:post, /generativelanguage\.googleapis\.com/)
+    .to_return(status: 200, body: payload.to_json, headers: { "Content-Type" => "application/json" })
+end
+
+Given("{string} has an AI report with risk score {int} and diversification score {int}") do |portfolio_name, risk, div|
+  portfolio = Portfolio.find_by!(name: portfolio_name)
+  portfolio.ai_reports.create!(
+    risk_score: risk,
+    diversification_score: div,
+    recommendation: "Seeded test risk evaluation."
+  )
+end
+
 Given("the following organizations exist:") do |table|
   table.hashes.each do |row|
     Organization.find_or_create_by!(name: row["name"]) do |org|
@@ -101,6 +126,20 @@ end
 
 When("I directly visit the Admin Dashboard") do
   visit admin_dashboard_path
+end
+
+When("I directly visit the Supervisor Portal") do
+  visit supervisor_dashboard_path
+end
+
+When("I inspect club member {string}") do |email|
+  member = User.find_by!(email: email)
+  visit supervisor_member_path(member)
+end
+
+When("I attempt to create a portfolio as a supervisor") do
+  page.driver.submit :post, portfolios_path, { portfolio: { name: "Forbidden Supervisor Portfolio" } }
+  visit page.driver.response.location if page.driver.response.redirect?
 end
 
 When("I follow {string}") do |link_text|

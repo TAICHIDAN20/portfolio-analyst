@@ -28,13 +28,26 @@
         <div class="collapse navbar-collapse" id="mainNavbar">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <% if user_signed_in? %>
-              <li class="nav-item">
-                <%= link_to "My Portfolios", portfolios_path, class: "nav-link #{'active' if controller_name == 'portfolios'}" %>
-              </li>
-              <% if current_user.admin? %>
+              <% if current_user.supervisor? %>
                 <li class="nav-item">
-                  <%= link_to "Admin Dashboard", admin_dashboard_path, class: "nav-link #{'active' if controller_path == 'admin/dashboard'}" %>
+                  <%= link_to supervisor_dashboard_path, class: "nav-link #{'active' if controller_path == 'supervisor/dashboard'}" do %>
+                    <i class="bi bi-eye me-1"></i>Supervisor Portal (Read-Only)
+                  <% end %>
                 </li>
+              <% else %>
+                <li class="nav-item">
+                  <%= link_to "My Portfolios", portfolios_path, class: "nav-link #{'active' if controller_name == 'portfolios'}" %>
+                </li>
+                <li class="nav-item">
+                  <%= link_to ai_chat_path, class: "nav-link #{'active' if controller_name == 'ai_messages'}" do %>
+                    <i class="bi bi-chat-dots me-1"></i>AI Advisor Chat
+                  <% end %>
+                </li>
+                <% if current_user.admin? %>
+                  <li class="nav-item">
+                    <%= link_to "Admin Dashboard", admin_dashboard_path, class: "nav-link #{'active' if controller_path == 'admin/dashboard'}" %>
+                  </li>
+                <% end %>
               <% end %>
             <% end %>
           </ul>
@@ -44,8 +57,15 @@
               <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2">
                 <i class="bi bi-building me-1"></i><%= current_user.organization.name %>
               </span>
-              <span class="badge <%= current_user.admin? ? 'bg-warning text-dark' : 'bg-secondary' %> px-2 py-2 text-uppercase">
-                <%= current_user.role %>
+              <% role_badge = if current_user.admin?
+                                'bg-warning text-dark'
+                              elsif current_user.supervisor?
+                                'bg-info text-dark'
+                              else
+                                'bg-secondary'
+                              end %>
+              <span class="badge <%= role_badge %> px-2 py-2 text-uppercase">
+                <%= current_user.supervisor? ? "supervisor (read-only)" : current_user.role %>
               </span>
               <span class="text-light small mx-1"><%= current_user.email %></span>
               <%= button_to "Sign Out", destroy_user_session_path, method: :delete, class: "btn btn-outline-light btn-sm" %>

@@ -10,6 +10,19 @@ Rails.application.routes.draw do
     resources :ai_reports, only: [ :create, :show, :update, :destroy ]
   end
 
+  get "ai_chat", to: "ai_messages#index", as: :ai_chat
+  resources :ai_messages, only: [ :index, :create ] do
+    collection do
+      delete :clear
+    end
+  end
+
+  namespace :supervisor do
+    get "/", to: "dashboard#index", as: :dashboard
+    get "members/:id", to: "dashboard#member", as: :member
+    get "portfolios/:id", to: "dashboard#portfolio", as: :portfolio
+  end
+
   namespace :admin do
     get "/", to: "dashboard#index", as: :dashboard
     get "dashboard", to: "dashboard#index"

@@ -28,6 +28,11 @@ alpha_admin = create_demo_user.call(
   role: "admin",
   organization: alpha_club
 )
+create_demo_user.call(
+  email: "supervisor@alphaquant.club",
+  role: "supervisor",
+  organization: alpha_club
+)
 alice = create_demo_user.call(
   email: "alice@alphaquant.club",
   role: "investor",
@@ -43,6 +48,11 @@ bob = create_demo_user.call(
 harbour_admin = create_demo_user.call(
   email: "admin@harbourpeak.club",
   role: "admin",
+  organization: harbour_club
+)
+create_demo_user.call(
+  email: "supervisor@harbourpeak.club",
+  role: "supervisor",
   organization: harbour_club
 )
 charlie = create_demo_user.call(
@@ -159,4 +169,18 @@ seed_portfolio.call(
   ]
 )
 
-puts "Seeded #{Organization.count} organizations, #{User.count} users, #{Portfolio.count} portfolios, #{Holding.count} holdings, and #{AiReport.count} immutable AI reports."
+if alice.ai_messages.empty?
+  alice_core = alice.portfolios.find_by(name: "Core Layer-1 Growth")
+  alice.ai_messages.create!(
+    portfolio: alice_core,
+    sender_role: "user",
+    content: "What is my biggest concentration risk in Core Layer-1 Growth?"
+  )
+  alice.ai_messages.create!(
+    portfolio: alice_core,
+    sender_role: "assistant",
+    content: "In 'Core Layer-1 Growth', BTC is your largest single-asset position by market value, complemented by ETH and SOL. Maintaining periodic rebalancing if BTC drifts above 55-60% weight helps control concentration drawdown while keeping multi-chain upside. (Simulated educational advisor)"
+  )
+end
+
+puts "Seeded #{Organization.count} organizations, #{User.count} users (including read-only Club Supervisors), #{Portfolio.count} portfolios, #{Holding.count} holdings, #{AiReport.count} immutable AI reports, and #{AiMessage.count} AI chat messages."

@@ -15,6 +15,10 @@ FactoryBot.define do
       role { "admin" }
     end
 
+    trait :supervisor do
+      role { "supervisor" }
+    end
+
     trait :investor do
       role { "investor" }
     end
