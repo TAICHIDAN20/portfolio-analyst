@@ -5,8 +5,6 @@ require "json"
 class AiProviderClient
   class ApiError < StandardError; end
 
-  GEMINI_ENDPOINT_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/%<model>s:generateContent".freeze
-
   OPENAI_COMPATIBLE_PROVIDERS = {
     openrouter: {
       label: "OpenRouter AI",
@@ -40,7 +38,7 @@ class AiProviderClient
   def self.resolved_api_key(explicit_key = :not_provided)
     return explicit_key unless explicit_key == :not_provided
 
-    ENV["AI_API_KEY"].presence || ENV["GEMINI_API_KEY"].presence
+    ENV["AI_API_KEY"].presence || ENV["OPENROUTER_API_KEY"].presence
   end
 
   def self.active_provider_label
@@ -63,30 +61,24 @@ class AiProviderClient
 
   def provider_label
     return "Custom OpenAI-Compatible AI" if @provider == :custom_openai
-    return "Google Gemini AI" if @provider == :gemini
 
-    OPENAI_COMPATIBLE_PROVIDERS.dig(@provider, :label) || "Live AI"
+    OPENAI_COMPATIBLE_PROVIDERS.dig(@provider, :label) || "OpenRouter AI"
   end
 
   def generate_json(prompt:, temperature: 0.3)
     raw = complete(
       messages: [ { role: "user", content: prompt } ],
-      temperature: temperature,
-      json_mode: true
+      temperature: temperature
     )
     cleaned = raw.gsub(/\A```(?:json)?\s*|\s*```\z/m, "").strip
     json_slice = cleaned[/\{.*\}/m] || cleaned
     JSON.parse(json_slice)
   end
 
-  def complete(messages:, system_instruction: nil, temperature: 0.4, json_mode: false)
+  def complete(messages:, system_instruction: nil, temperature: 0.4)
     raise ApiError, "AI API key is not configured" unless configured?
 
-    if @provider == :gemini
-      request_gemini(messages: messages, system_instruction: system_instruction, temperature: temperature, json_mode: json_mode)
-    else
-      request_openai_compatible(messages: messages, system_instruction: system_instruction, temperature: temperature)
-    end
+    request_openai_compatible(messages: messages, system_instruction: system_instruction, temperature: temperature)
   end
 
   private
@@ -94,7 +86,7 @@ class AiProviderClient
   def detect_provider(key, explicit_provider)
     if explicit_provider.present?
       sym = explicit_provider.to_s.strip.downcase.to_sym
-      return sym if sym == :gemini || OPENAI_COMPATIBLE_PROVIDERS.key?(sym)
+      return sym if OPENAI_COMPATIBLE_PROVIDERS.key?(sym)
     end
 
     return :custom_openai if @base_url.present?
@@ -104,51 +96,15 @@ class AiProviderClient
     return :openai if key.start_with?("sk-proj-")
     return :deepseek if key.start_with?("sk-")
 
-    :gemini
+    :openrouter
   end
 
   def resolve_model(explicit_model)
     return explicit_model if explicit_model.present?
     return ENV["AI_MODEL"] if ENV["AI_MODEL"].present?
+    return "gpt-4o-mini" if @provider == :custom_openai
 
-    if @provider == :gemini
-      ENV.fetch("GEMINI_MODEL", "gemini-2.5-flash")
-    elsif @provider == :custom_openai
-      "gpt-4o-mini"
-    else
-      OPENAI_COMPATIBLE_PROVIDERS.dig(@provider, :default_model)
-    end
-  end
-
-  def request_gemini(messages:, system_instruction:, temperature:, json_mode:)
-    uri = URI(format(GEMINI_ENDPOINT_TEMPLATE, model: @model))
-    http = build_https_client(uri)
-
-    request = Net::HTTP::Post.new(uri)
-    request["Content-Type"] = "application/json"
-    request["x-goog-api-key"] = @api_key
-
-    payload = {
-      contents: messages.map do |m|
-        {
-          role: m[:role].to_s == "assistant" ? "model" : "user",
-          parts: [ { text: m[:content].to_s } ]
-        }
-      end,
-      generationConfig: { temperature: temperature }
-    }
-    payload[:generationConfig][:responseMimeType] = "application/json" if json_mode
-    payload[:systemInstruction] = { parts: [ { text: system_instruction } ] } if system_instruction.present?
-
-    request.body = payload.to_json
-    response = http.request(request)
-    raise ApiError, "Gemini API HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
-
-    body = JSON.parse(response.body)
-    text = body.dig("candidates", 0, "content", "parts", 0, "text").to_s.strip
-    raise ApiError, "Empty response from Gemini API" if text.blank?
-
-    text
+    OPENAI_COMPATIBLE_PROVIDERS.dig(@provider, :default_model)
   end
 
   def request_openai_compatible(messages:, system_instruction:, temperature:)
@@ -160,7 +116,7 @@ class AiProviderClient
     request["Content-Type"] = "application/json"
     request["Authorization"] = "Bearer #{@api_key}"
     if @provider == :openrouter
-      request["HTTP-Referer"] = "https://portfolio-analyst.onrender.com"
+      request["HTTP-Referer"] = "https://portfolio-analyst-9peg.onrender.com"
       request["X-Title"] = "PortfolioAnalyst"
     end
 

@@ -45,7 +45,7 @@ jobs:
           bundle install --jobs 4 --retry 3
 
       - name: Prepare PostgreSQL test schema
-        run: bundle exec rails db:prepare
+        run: bundle exec rails db:migrate
 
       - name: Run RSpec unit and request tests
         run: bundle exec rspec

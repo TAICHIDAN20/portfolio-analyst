@@ -4,10 +4,10 @@ class AiReportsController < ApplicationController
   before_action -> { set_and_authorize_portfolio!(:portfolio_id) }
 
   def create
-    report = GeminiAnalysisService.new(@portfolio).call
+    report = AiAnalysisService.new(@portfolio).call
     redirect_to portfolio_ai_report_path(@portfolio, report),
                 notice: "AI portfolio analysis generated successfully."
-  rescue GeminiAnalysisService::EmptyPortfolioError => e
+  rescue AiAnalysisService::EmptyPortfolioError => e
     redirect_to portfolio_path(@portfolio), alert: e.message
   end
 

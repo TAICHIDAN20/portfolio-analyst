@@ -19,7 +19,7 @@ class AiMessagesController < ApplicationController
       return
     end
 
-    GeminiChatService.new(user: current_user, portfolio: @selected_portfolio).call(prompt)
+    AiChatService.new(user: current_user, portfolio: @selected_portfolio).call(prompt)
     redirect_back_target(notice: "AI Agent replied.")
   end
 

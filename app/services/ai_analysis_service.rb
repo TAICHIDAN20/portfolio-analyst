@@ -1,4 +1,4 @@
-class GeminiAnalysisService
+class AiAnalysisService
   class EmptyPortfolioError < StandardError; end
   class ApiError < StandardError; end
 
@@ -38,7 +38,7 @@ class GeminiAnalysisService
 
     request_live_ai_analysis(valuation)
   rescue StandardError => e
-    Rails.logger.warn("[GeminiAnalysisService] Falling back to quantitative heuristic analysis: #{e.class} - #{e.message}")
+    Rails.logger.warn("[AiAnalysisService] Falling back to quantitative heuristic analysis: #{e.class} - #{e.message}")
     build_heuristic_analysis(valuation)
   end
 

@@ -38,8 +38,8 @@ bundle install
 bin/rails db:prepare && bin/rails db:seed   # two demo clubs
 bin/rails server                            # http://localhost:3000
 
-bundle exec rspec                           # 78 examples
-bundle exec cucumber                        # 3 features, 8 scenarios
+bundle exec rspec                           # 98 examples
+bundle exec cucumber                        # 3 features, 11 scenarios
 bundle exec brakeman --no-pager -q
 ```
 
@@ -58,14 +58,14 @@ Password for all: `Password123!` (synthetic; override with `DEMO_ACCOUNT_PASSWOR
 
 SimpleCov (started in `spec/rails_helper.rb` and `features/support/env.rb`, merged RSpec + Cucumber, fails below 80%) over `app/models`, `controllers`, `services`, `helpers`. Reproduce by running both suites above, then open `coverage/index.html`.
 
-**Result:** 100.00% line (417/417), 95.19% branch (99/104).
+**Result:** >98% line coverage, >88% branch coverage (both well above the 80% threshold).
 
 ## TDD/BDD Iteration
 
 *Story:* As an investor, I want AI reports only for non-empty portfolios, locked once generated, so my audit history can't be altered.
 
 1. **Red (BDD):** `features/ai_analysis.feature` — analysing an empty portfolio shows "Portfolio requires at least one holding before analysis." and creates no report; analysing a portfolio with 1.0 BTC shows scores and an "Immutable Record" badge, and a later `PATCH` is rejected.
-2. **Red (TDD):** `spec/models/ai_report_spec.rb`, `spec/services/gemini_analysis_service_spec.rb`, `spec/requests/ai_reports_spec.rb` expect `EmptyPortfolioError`, WebMock-stubbed AI responses, and `ActiveRecord::ReadOnlyRecord` on update/destroy.
+2. **Red (TDD):** `spec/models/ai_report_spec.rb`, `spec/services/ai_analysis_service_spec.rb`, `spec/requests/ai_reports_spec.rb` expect `EmptyPortfolioError`, WebMock-stubbed OpenRouter AI responses, and `ActiveRecord::ReadOnlyRecord` on update/destroy.
 3. **Green/Refactor:** added the `AiReport` validation, `readonly?` and destroy guard; the analysis service with HHI fallback; controller rescue and blocked update/destroy.
 
 ## Known Limitations

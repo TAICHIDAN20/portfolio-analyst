@@ -1,4 +1,4 @@
-class GeminiChatService
+class AiChatService
   class ApiError < StandardError; end
 
   def initialize(
@@ -42,7 +42,7 @@ class GeminiChatService
 
     request_live_chat(portfolios, aggregate)
   rescue StandardError => e
-    Rails.logger.warn("[GeminiChatService] Falling back to contextual responder: #{e.class} - #{e.message}")
+    Rails.logger.warn("[AiChatService] Falling back to contextual responder: #{e.class} - #{e.message}")
     build_local_contextual_reply(question, portfolios, aggregate)
   end
 
@@ -79,7 +79,7 @@ class GeminiChatService
     end.join("\n")
 
     <<~CONTEXT
-      You are the PortfolioAnalyst AI Advisor inside an educational multi-tenant investment club SaaS (#{@user.organization.name}).
+      You are the PortfolioAnalyst AI Agent inside an educational multi-tenant investment club SaaS (#{@user.organization.name}).
       Answer the signed-in investor's questions clearly, concisely (3-6 sentences), and grounded in their live simulated portfolio data below.
       Remind users briefly when relevant that all figures are simulated educational data, not financial advice.
 
@@ -92,7 +92,7 @@ class GeminiChatService
 
   def build_local_contextual_reply(question, portfolios, aggregate)
     if portfolios.empty? || aggregate[:valuations].values.all? { |v| v.holdings_breakdown.empty? }
-      return "You don't have any active crypto holdings in #{scope_label} yet. Add a holding (such as BTC, ETH, or SOL) to a portfolio first, and I can analyze your live CoinGecko profit/loss, concentration risk, and diversification! (Simulated educational advisor)"
+      return "You don't have any active crypto holdings in #{scope_label} yet. Add a holding (such as BTC, ETH, or SOL) to a portfolio first, and I can analyze your live CoinGecko profit/loss, concentration risk, and diversification! (Simulated educational AI Agent)"
     end
 
     all_snapshots = aggregate[:valuations].values.flat_map(&:holdings_breakdown)

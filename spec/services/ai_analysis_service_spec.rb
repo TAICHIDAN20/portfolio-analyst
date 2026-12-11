@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe GeminiAnalysisService do
+RSpec.describe AiAnalysisService do
   before do
     stub_request(:get, /api\.coingecko\.com/)
       .to_return(
@@ -19,31 +19,27 @@ RSpec.describe GeminiAnalysisService do
       empty_portfolio = create(:portfolio)
 
       expect {
-        described_class.new(empty_portfolio, api_key: "test-gemini-key").call
-      }.to raise_error(GeminiAnalysisService::EmptyPortfolioError, /at least one holding/)
+        described_class.new(empty_portfolio, api_key: "sk-or-v1-test").call
+      }.to raise_error(AiAnalysisService::EmptyPortfolioError, /at least one holding/)
     end
 
-    it "calls Gemini API when api_key is present and creates an immutable AiReport" do
+    it "calls OpenRouter AI API when api_key is present and creates an immutable AiReport" do
       portfolio = create(:portfolio, :with_holdings)
-      gemini_payload = {
-        candidates: [
+      openrouter_payload = {
+        choices: [
           {
-            content: {
-              parts: [
-                {
-                  text: "```json\n{\"risk_score\": 64, \"diversification_score\": 78, \"recommendation\": \"Well-diversified BTC and ETH core allocation.\"}\n```"
-                }
-              ]
+            message: {
+              content: "```json\n{\"risk_score\": 64, \"diversification_score\": 78, \"recommendation\": \"Well-diversified BTC and ETH core allocation.\"}\n```"
             }
           }
         ]
       }
 
-      stub_request(:post, "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent")
-        .with(headers: { "x-goog-api-key" => "test-gemini-key" })
-        .to_return(status: 200, body: gemini_payload.to_json, headers: { "Content-Type" => "application/json" })
+      stub_request(:post, "https://openrouter.ai/api/v1/chat/completions")
+        .with(headers: { "Authorization" => "Bearer sk-or-v1-test" })
+        .to_return(status: 200, body: openrouter_payload.to_json, headers: { "Content-Type" => "application/json" })
 
-      report = described_class.new(portfolio, api_key: "test-gemini-key", model: "gemini-2.5-flash").call
+      report = described_class.new(portfolio, api_key: "sk-or-v1-test").call
 
       expect(report).to be_persisted
       expect(report).to be_readonly
@@ -52,11 +48,11 @@ RSpec.describe GeminiAnalysisService do
       expect(report.recommendation).to eq("Well-diversified BTC and ETH core allocation.")
     end
 
-    it "falls back gracefully to quantitative heuristic analysis when Gemini API fails" do
+    it "falls back gracefully to quantitative heuristic analysis when AI API fails" do
       portfolio = create(:portfolio, :with_holdings)
-      stub_request(:post, /generativelanguage\.googleapis\.com/).to_return(status: 503, body: "Unavailable")
+      stub_request(:post, /openrouter\.ai/).to_return(status: 503, body: "Unavailable")
 
-      report = described_class.new(portfolio, api_key: "test-gemini-key").call
+      report = described_class.new(portfolio, api_key: "sk-or-v1-test").call
 
       expect(report).to be_persisted
       expect(report.risk_score).to be_between(1, 100)

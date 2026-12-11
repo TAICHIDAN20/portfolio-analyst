@@ -1,11 +1,11 @@
-Feature: Gemini AI Portfolio Analysis and Immutability Rules
+Feature: AI Agent Portfolio Analysis and Immutability Rules
   As an investor in an investment club
-  I want to generate Gemini AI risk and diversification reports for non-empty portfolios
+  I want to generate AI Agent risk and diversification reports for non-empty portfolios
   So that I receive actionable insights preserved as an immutable audit record
 
   Background:
     Given CoinGecko market prices are BTC at 92000.00, ETH at 3600.00, and SOL at 195.00
-    And Gemini AI API returns risk score 62, diversification score 79, and recommendation "Balanced BTC and ETH exposure; maintain quarterly rebalancing discipline."
+    And OpenRouter AI API returns risk score 62, diversification score 79, and recommendation "Balanced BTC and ETH exposure; maintain quarterly rebalancing discipline."
     And the following organizations exist:
       | name             | description                        |
       | Alpha Quant Club | Quantitative digital-asset club    |
@@ -21,7 +21,7 @@ Feature: Gemini AI Portfolio Analysis and Immutability Rules
     Then I should see "Portfolio requires at least one holding before analysis."
     And "Empty Sandbox" should have 0 AI reports
 
-  Scenario: Generate Gemini AI analysis for a portfolio with holdings and verify immutability
+  Scenario: Generate AI Agent analysis for a portfolio with holdings and verify immutability
     Given "alice@alphaquant.club" has a portfolio "Alpha Core" with 1.0 "BTC" bought at 65000.00
     And I am signed in as "alice@alphaquant.club" with password "Password123!"
     When I visit the portfolio page for "Alpha Core"
@@ -37,7 +37,7 @@ Feature: Gemini AI Portfolio Analysis and Immutability Rules
 
   Scenario: Signed-in investor talks to the AI Agent in their webpage
     Given "alice@alphaquant.club" has a portfolio "Alpha Core" with 1.0 "BTC" bought at 65000.00
-    And Gemini AI Chat API replies "Your 1.0 BTC position in Alpha Core is up +$27,000; consider adding ETH or USDC to reduce single-coin risk."
+    And OpenRouter AI Chat API replies "Your 1.0 BTC position in Alpha Core is up +$27,000; consider adding ETH or USDC to reduce single-coin risk."
     And I am signed in as "alice@alphaquant.club" with password "Password123!"
     When I follow "AI Agent Chat"
     And I fill in "Ask AI Agent" with "How is my Alpha Core risk and profit?"

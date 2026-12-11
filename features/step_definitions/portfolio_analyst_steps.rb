@@ -1,5 +1,5 @@
 After do
-  ENV.delete("GEMINI_API_KEY") if @stubbed_gemini_key
+  ENV.delete("AI_API_KEY") if @stubbed_ai_key
 end
 
 Given("CoinGecko market prices are BTC at {float}, ETH at {float}, and SOL at {float}") do |btc, eth, sol|
@@ -16,44 +16,38 @@ Given("CoinGecko market prices are BTC at {float}, ETH at {float}, and SOL at {f
     )
 end
 
-Given("Gemini AI API returns risk score {int}, diversification score {int}, and recommendation {string}") do |risk, div, rec|
-  @stubbed_gemini_key = true
-  ENV["GEMINI_API_KEY"] = "cucumber-test-gemini-key"
+Given("OpenRouter AI API returns risk score {int}, diversification score {int}, and recommendation {string}") do |risk, div, rec|
+  @stubbed_ai_key = true
+  ENV["AI_API_KEY"] = "sk-or-v1-cucumber-test-key"
   payload = {
-    candidates: [
+    choices: [
       {
-        content: {
-          parts: [
-            {
-              text: {
-                risk_score: risk,
-                diversification_score: div,
-                recommendation: rec
-              }.to_json
-            }
-          ]
+        message: {
+          content: {
+            risk_score: risk,
+            diversification_score: div,
+            recommendation: rec
+          }.to_json
         }
       }
     ]
   }
 
-  stub_request(:post, /generativelanguage\.googleapis\.com/)
+  stub_request(:post, /openrouter\.ai/)
     .to_return(status: 200, body: payload.to_json, headers: { "Content-Type" => "application/json" })
 end
 
-Given("Gemini AI Chat API replies {string}") do |reply_text|
-  @stubbed_gemini_key = true
-  ENV["GEMINI_API_KEY"] = "cucumber-test-gemini-key"
+Given("OpenRouter AI Chat API replies {string}") do |reply_text|
+  @stubbed_ai_key = true
+  ENV["AI_API_KEY"] = "sk-or-v1-cucumber-test-key"
   payload = {
-    candidates: [
+    choices: [
       {
-        content: {
-          parts: [ { text: reply_text } ]
-        }
+        message: { content: reply_text }
       }
     ]
   }
-  stub_request(:post, /generativelanguage\.googleapis\.com/)
+  stub_request(:post, /openrouter\.ai/)
     .to_return(status: 200, body: payload.to_json, headers: { "Content-Type" => "application/json" })
 end
 

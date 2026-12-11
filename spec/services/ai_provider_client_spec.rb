@@ -2,14 +2,13 @@ require "rails_helper"
 
 RSpec.describe AiProviderClient do
   describe "provider auto-detection from API key format" do
-    it "auto-detects OpenRouter, Groq, GitHub Models, DeepSeek, OpenAI, and Gemini keys" do
+    it "auto-detects OpenRouter, Groq, GitHub Models, DeepSeek, and OpenAI keys" do
       expect(described_class.new(api_key: "sk-or-v1-abc123").provider).to eq(:openrouter)
       expect(described_class.new(api_key: "gsk_abc123").provider).to eq(:groq)
       expect(described_class.new(api_key: "github_pat_abc123").provider).to eq(:github)
       expect(described_class.new(api_key: "ghp_abc123").provider).to eq(:github)
       expect(described_class.new(api_key: "sk-proj-abc123").provider).to eq(:openai)
       expect(described_class.new(api_key: "sk-deepseek123").provider).to eq(:deepseek)
-      expect(described_class.new(api_key: "AIzaSyAbc123").provider).to eq(:gemini)
     end
 
     it "supports explicit provider and custom base_url overrides" do
@@ -23,7 +22,7 @@ RSpec.describe AiProviderClient do
     end
   end
 
-  describe "#complete and #generate_json with HK-accessible OpenAI-compatible providers" do
+  describe "#complete and #generate_json with OpenRouter and OpenAI-compatible providers" do
     it "calls OpenRouter chat completions with Bearer auth and parses JSON responses" do
       stub_request(:post, "https://openrouter.ai/api/v1/chat/completions")
         .with(headers: { "Authorization" => "Bearer sk-or-v1-hktest" })

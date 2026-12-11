@@ -33,8 +33,9 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
-# Ignore SimpleCov test coverage output and Cucumber rerun files.
+# Ignore SimpleCov test coverage output, macOS metadata, and Cucumber rerun files.
 /coverage/
 /rerun.txt
+.DS_Store
 
 

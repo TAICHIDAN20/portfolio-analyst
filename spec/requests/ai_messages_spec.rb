@@ -50,7 +50,7 @@ RSpec.describe "AI Advisor Chat (AiMessages)", type: :request do
   end
 
   it "clears the user's chat history cleanly" do
-    GeminiChatService.new(user: investor, portfolio: portfolio, api_key: nil).call("Hello")
+    AiChatService.new(user: investor, portfolio: portfolio, api_key: nil).call("Hello")
     expect(investor.ai_messages.count).to eq(2)
 
     delete clear_ai_messages_path(portfolio_id: portfolio.id)

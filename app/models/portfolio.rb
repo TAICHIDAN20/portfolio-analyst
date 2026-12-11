@@ -14,15 +14,15 @@ class Portfolio < ApplicationRecord
     return all if query.blank?
 
     pattern = "%#{sanitize_sql_like(query.strip.downcase)}%"
-    left_outer_joins(:holdings)
-      .where("LOWER(portfolios.name) LIKE :q OR LOWER(holdings.coin_symbol) LIKE :q", q: pattern)
-      .distinct
+    holding_portfolio_ids = Holding.where("LOWER(coin_symbol) LIKE ?", pattern).select(:portfolio_id)
+    where("LOWER(portfolios.name) LIKE :q OR portfolios.id IN (:ids)", q: pattern, ids: holding_portfolio_ids)
   }
 
   scope :filter_by_coin, ->(coin_symbol) {
     return all if coin_symbol.blank?
 
-    joins(:holdings).where(holdings: { coin_symbol: coin_symbol.strip.upcase }).distinct
+    holding_portfolio_ids = Holding.where(coin_symbol: coin_symbol.strip.upcase).select(:portfolio_id)
+    where(id: holding_portfolio_ids)
   }
 
   def ready_for_analysis?
